@@ -9,7 +9,7 @@
 </head>
 <style>
 .main {
-  margin-top: 30px !important;
+  margin-top: 60px !important;
 }
   #m-controls {
     position: fixed; top: 10px; right: 16px; z-index: 1001;
@@ -299,6 +299,7 @@
   }
 
   window.addEventListener('keydown', function(e) {
+    if (!e.isTrusted) return;
     var code = e.keyCode || e.which;
     if (!gameStarted && (code === 90 || code === 32)) {
       zPressCount++;
@@ -400,6 +401,15 @@
   joyZone.addEventListener('pointerup', endJoystick);
   joyZone.addEventListener('pointercancel', endJoystick);
   joyZone.addEventListener('lostpointercapture', resetJoystick);
+  document.addEventListener('fullscreenchange', updateToggleVisibility);
+  document.addEventListener('webkitfullscreenchange', updateToggleVisibility);
+
+  document.getElementById('softkbd').addEventListener('touchstart', function(e) {
+    e.preventDefault();
+  }, { passive: false });
+  document.getElementById('softkbd').addEventListener('touchmove', function(e) {
+    e.preventDefault();
+  }, { passive: false });
 </script>
 <div id="res" class="hidden">
 	<img id="title01s" src="res/title01s.png" />
