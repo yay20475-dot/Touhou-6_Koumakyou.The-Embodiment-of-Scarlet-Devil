@@ -344,13 +344,15 @@ function sakuyaSC1(from, freeze, release) {
 			if (!v.is_creating && !v.is_dying)
 				v.disabled = true;
 		}, 'Player')
+		var startLife = from.data ? from.data.life : 0;
 		var unfreezeCheck = setInterval(function() {
-			if (!from || from.is_dying || from.removed || (window.GAME && GAME.state !== GAME.states.RUNNING)) {
+			var phaseChanged = !from || from.is_dying || from.removed || (from.data && from.data.life > startLife);
+			if (phaseChanged || (window.GAME && GAME.state !== GAME.states.RUNNING)) {
 				clearInterval(unfreezeCheck);
 				SPRITE.eachObj(function(i, v) { v.disabled = false; }, 'Dannmaku');
 				SPRITE.eachObj(function(i, v) { v.disabled = false; }, 'Player');
 			}
-		}, 100);
+		}, 50);
 		var to = UTIL.getOneAlive('Player') ||
 			{ data:UTIL.getGamePosXY(0.5, 0.9) };
 		STORY.timeout(function(d, n) {
@@ -443,34 +445,20 @@ function sakuyaFire4(from, color) {
 		RES.se_tan00.replay();
 	}, 100, null, 8)
 }
-function sakuyaSC3C(from) {
-	if (!from || from.is_dying || from.removed) return;
-	SPRITE.eachObj(function(i, v) {
-		v.disabled = true;
-		if (v.data.tama == 'Knife' && random(1) > 0.3) STORY.timeout(function() {
-			UTIL.addFrameAnim(v, RES.frames.Knife[5]);
-			rotate_object_speed(v.data, random(-2, 2));
-		}, random(500, 1500));
-	}, 'Dannmaku')
-	SPRITE.eachObj(function(i, v) {
-		v.disabled = true;
-	}, 'Player')
-	var unfreezeCheck = setInterval(function() {
-		if (!from || from.is_dying || from.removed || (window.GAME && GAME.state !== GAME.states.RUNNING)) {
-			clearInterval(unfreezeCheck);
-			SPRITE.eachObj(function(i, v) { v.disabled = false; }, 'Dannmaku');
-			SPRITE.eachObj(function(i, v) { v.disabled = false; }, 'Player');
-		}
-	}, 100);
-	STORY.timeout(function() {
-		clearInterval(unfreezeCheck);
-		SPRITE.eachObj(function(i, v) {
-			v.disabled = false;
-		}, 'Dannmaku')
-		SPRITE.eachObj(function(i, v) {
-			v.disabled = false;
-		}, 'Player')
-	}, 2000)
+function sakuyaSC3A(from) {
+	var to = UTIL.getPlayerPos();
+	STORY.timeout(function(d, n) {
+		array(3, function(i) {
+			i = 3 - i;
+			range(1, 0, 1/15, function(f) {
+				newDannmaku(from, to, 0, f*PI2+n*0.06, 0.1+i*0.02, 0, {
+					color: 'b',
+					tama: 'Knife',
+				})
+			})
+		})
+		RES.se_tan00.replay();
+	}, 100, null, 8)
 }
 function sakuyaSC3B(from) {
 	var to = UTIL.getPlayerPos();
@@ -489,6 +477,7 @@ function sakuyaSC3B(from) {
 	}, 50, null, 8)
 }
 function sakuyaSC3C(from) {
+	if (!from || from.is_dying || from.removed) return;
 	SPRITE.eachObj(function(i, v) {
 		v.disabled = true;
 		if (v.data.tama == 'Knife' && random(1) > 0.3) STORY.timeout(function() {
@@ -499,7 +488,17 @@ function sakuyaSC3C(from) {
 	SPRITE.eachObj(function(i, v) {
 		v.disabled = true;
 	}, 'Player')
+	var startLife = from.data ? from.data.life : 0;
+	var unfreezeCheck = setInterval(function() {
+		var phaseChanged = !from || from.is_dying || from.removed || (from.data && from.data.life > startLife);
+		if (phaseChanged || (window.GAME && GAME.state !== GAME.states.RUNNING)) {
+			clearInterval(unfreezeCheck);
+			SPRITE.eachObj(function(i, v) { v.disabled = false; }, 'Dannmaku');
+			SPRITE.eachObj(function(i, v) { v.disabled = false; }, 'Player');
+		}
+	}, 50);
 	STORY.timeout(function() {
+		clearInterval(unfreezeCheck);
 		SPRITE.eachObj(function(i, v) {
 			v.disabled = false;
 		}, 'Dannmaku')
@@ -508,7 +507,6 @@ function sakuyaSC3C(from) {
 		}, 'Player')
 	}, 2000)
 }
-
 function newStage5(difficulty, next) {
 	var stage = {};
 	stage.hook = newStgHook();
