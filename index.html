@@ -152,20 +152,34 @@
 
   var dpadEl = document.getElementById('dpadControls'), joyZone = document.getElementById('joystickZone'), joyKnob = document.getElementById('joystickKnob');
   var joyActiveId = null, joyKeys = { 37: false, 38: false, 39: false, 40: false };
+
   function toggleCtrlMode(isJoy) {
-    if (isJoy) { dpadEl.style.display = 'none'; joyZone.style.display = 'block'; }
-    else { resetJoystick(); joyZone.style.display = 'none'; dpadEl.style.display = 'block'; }
+    if (isJoy) {
+      dpadEl.style.display = 'none';
+      joyZone.style.display = 'block';
+    } else {
+      resetJoystick();
+      joyZone.style.display = 'none';
+      dpadEl.style.display = 'block';
+    }
   }
+
   function setJoyKey(code, pressed) {
     if (joyKeys[code] !== pressed) {
       joyKeys[code] = pressed;
       fireGameKey(pressed ? 'keydown' : 'keyup', code);
     }
   }
+
   function resetJoystick() {
-    joyActiveId = null; joyKnob.style.transform = 'translate(0px, 0px)';
-    [37, 38, 39, 40].forEach(function(c) { setJoyKey(c, false); });
+    joyActiveId = null;
+    joyKnob.style.transform = 'translate(0px, 0px)';
+    setJoyKey(37, false);
+    setJoyKey(38, false);
+    setJoyKey(39, false);
+    setJoyKey(40, false);
   }
+
   function hideJoystickBtn() {
     var wrap = document.getElementById('wrapJoystick');
     if (wrap) wrap.style.display = 'none';
@@ -185,23 +199,71 @@
     }
     origKd(el, code);
   };
-  function handleJoyMove(cx0, cy0) {
-    var r = joyZone.getBoundingClientRect(), dx = cx0 - (r.left + r.width/2), dy = cy0 - (r.top + r.height/2);
-    if (Math.hypot(dx, dy) < 15) { resetJoystick(); return; }
-    var snapAngle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
-    var dist = Math.min(Math.hypot(dx, dy), 48);
-    joyKnob.style.transform = 'translate(' + (Math.cos(snapAngle)*dist) + 'px, ' + (Math.sin(snapAngle)*dist) + 'px)';
-    var dir = Math.round(snapAngle / (Math.PI / 4)); if (dir < 0) dir += 8;
+
+  function handleJoystickMove(clientX, clientY) {
+    var rect = joyZone.getBoundingClientRect();
+    var cx = rect.left + rect.width / 2;
+    var cy = rect.top + rect.height / 2;
+    var dx = clientX - cx;
+    var dy = clientY - cy;
+    var maxR = 75;
+    var dead = 22;
+    var dist = Math.hypot(dx, dy);
+
+    if (dist < dead) {
+      joyKnob.style.transform = 'translate(0px, 0px)';
+      setJoyKey(37, false);
+      setJoyKey(38, false);
+      setJoyKey(39, false);
+      setJoyKey(40, false);
+      return;
+    }
+
+    var angle = Math.atan2(dy, dx);
+    var snapAngle = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
+    var clampedDist = Math.min(dist, maxR);
+    var snapX = Math.cos(snapAngle) * clampedDist;
+    var snapY = Math.sin(snapAngle) * clampedDist;
+
+    joyKnob.style.transform = 'translate(' + snapX + 'px, ' + snapY + 'px)';
+
+    var dir = Math.round(snapAngle / (Math.PI / 4));
+    if (dir < 0) dir += 8;
+
     setJoyKey(39, dir === 0 || dir === 1 || dir === 7);
     setJoyKey(40, dir === 1 || dir === 2 || dir === 3);
     setJoyKey(37, dir === 3 || dir === 4 || dir === 5);
     setJoyKey(38, dir === 5 || dir === 6 || dir === 7);
   }
-  joyZone.addEventListener('pointerdown', function(e) { e.stopPropagation(); joyActiveId = e.pointerId; joyZone.setPointerCapture(e.pointerId); handleJoyMove(e.clientX, e.clientY); });
-  joyZone.addEventListener('pointermove', function(e) { if (e.pointerId === joyActiveId) handleJoyMove(e.clientX, e.clientY); });
-  joyZone.addEventListener('pointerup', function(e) { if (e.pointerId === joyActiveId) resetJoystick(); });
-  joyZone.addEventListener('pointercancel', function(e) { if (e.pointerId === joyActiveId) resetJoystick(); });
-  document.getElementById('softkbd').addEventListener('touchstart', function(e) { e.preventDefault(); }, { passive: false });
+
+  joyZone.addEventListener('pointerdown', function(e) {
+    e.stopPropagation();
+    joyActiveId = e.pointerId;
+    joyZone.setPointerCapture(e.pointerId);
+    handleJoystickMove(e.clientX, e.clientY);
+  });
+
+  joyZone.addEventListener('pointermove', function(e) {
+    if (e.pointerId === joyActiveId) {
+      handleJoystickMove(e.clientX, e.clientY);
+    }
+  });
+
+  function endJoystick(e) {
+    if (e.pointerId === joyActiveId) {
+      resetJoystick();
+    }
+  }
+
+  joyZone.addEventListener('pointerup', endJoystick);
+  joyZone.addEventListener('pointercancel', endJoystick);
+
+  document.getElementById('softkbd').addEventListener('touchstart', function(e) {
+    e.preventDefault();
+  }, { passive: false });
+  document.getElementById('softkbd').addEventListener('touchmove', function(e) {
+    e.preventDefault();
+  }, { passive: false });
 </script>
 <div id="res" class="hidden">
 	<img id="title01s" src="res/title01s.png" />
