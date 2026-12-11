@@ -174,35 +174,33 @@ form.select-char .menu-line img:nth-child(2) {
         } else if (GAME.state === GAME.states.SELECT_CHAR) {
           activeForm = document.querySelector('form.select-char');
         } else if (GAME.state === GAME.states.SELECT_BOMB) {
-          if (code === 90 || code === 13) {
-            try { if (window.RES && RES.se_ok00) RES.se_ok00.replay(); } catch (err) {}
-            if (window.isExtraStart) {
-              resetAndStart(newStageEx());
-            } else if (typeof isPracticeMode === 'function' && isPracticeMode()) {
-              changeGameState('SELECT_STAGE');
-            } else {
-              resetAndStart();
-            }
-            return;
-          }
           activeForm = document.querySelector('form.select-bomb');
-		} else if (GAME.state === GAME.states.SELECT_STAGE) {
+          if (activeForm && (code === 90 || code === 13)) {
+            if (typeof isPracticeMode === 'function' && isPracticeMode()) {
+              if (!window.pracBombZCount) window.pracBombZCount = 0;
+              window.pracBombZCount++;
+              if (window.pracBombZCount < 2) {
+                return;
+              }
+              window.pracBombZCount = 0;
+            }
+          }
+        } else if (GAME.state === GAME.states.SELECT_STAGE) {
           activeForm = document.querySelector('form.select-stage');
         } else if (GAME.state === GAME.states.PAUSE || GAME.state === GAME.states.OVER) {
           activeForm = document.querySelector('form.menu-pause');
         }
 
-        var currentStateBeforeClick = GAME.state;
         if (activeForm) {
           if (code === 90 || code === 13) {
             var r = activeForm.querySelector('input[type="radio"]:checked') || activeForm.querySelector('input[type="radio"]:not(:disabled)');
             if (r && !r.disabled) {
-              if (window.RES && RES.se_ok00) RES.se_ok00.replay();
               r.checked = true;
-              r.dispatchEvent(new Event('change', { bubbles: true }));
-              r.click();
-              if (r.value && GAME.state === currentStateBeforeClick) {
+              if (window.RES && RES.se_ok00) RES.se_ok00.replay();
+              if (r.value) {
                 eval(r.value);
+              } else {
+                activeForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
               }
             }
           } else if (code === 37 || code === 38 || code === 39 || code === 40) {
