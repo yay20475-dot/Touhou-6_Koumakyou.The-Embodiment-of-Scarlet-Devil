@@ -158,15 +158,48 @@
 
   function fireGameKey(type, code) {
     if (type === 'keyup' && window.GAME && GAME.state !== GAME.states.RUNNING) {
-      if (code === 90 || code === 13) {
-        var forms = document.querySelectorAll('form[eval-radios]');
-        for (var i = 0; i < forms.length; i++) {
-          if (forms[i].scrollHeight > 0) {
-            var r = forms[i].querySelector('input[type="radio"]:checked');
-            if (r && !r.disabled) {
-              if (window.RES && RES.se_ok00) RES.se_ok00.replay();
-              if (r.value) {
-                eval(r.value);
+      var forms = document.querySelectorAll('form[eval-radios]');
+      var activeForm = null;
+      for (var i = 0; i < forms.length; i++) {
+        if (forms[i].offsetParent !== null) {
+          activeForm = forms[i];
+          break;
+        }
+      }
+      if (activeForm) {
+        if (code === 90 || code === 13) {
+          var r = activeForm.querySelector('input[type="radio"]:checked');
+          if (r && !r.disabled) {
+            if (window.RES && RES.se_ok00) RES.se_ok00.replay();
+            if (r.value) {
+              eval(r.value);
+            } else {
+              activeForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+            }
+            return;
+          }
+        } else if (code === 37 || code === 38 || code === 39 || code === 40) {
+          var ls = Array.prototype.filter.call(activeForm.querySelectorAll('input[type="radio"]'), function(v) { return !v.disabled; });
+          if (ls.length > 1) {
+            var idx = ls.findIndex(function(v) { return v.checked; });
+            if (idx === -1) idx = 0;
+            var step = (code === 39 || code === 40) ? 1 : (ls.length - 1);
+            var next = ls[(idx + step) % ls.length];
+            next.checked = true;
+            next.focus();
+            if (window.RES && RES.se_select00) RES.se_select00.replay();
+            return;
+          }
+        } else if (code === 88 || code === 27) {
+          var escFn = activeForm.getAttribute('onescape');
+          if (escFn) {
+            if (window.RES && RES.se_cancel00) RES.se_cancel00.replay();
+            eval(escFn);
+            return;
+          }
+        }
+      }
+    }
               } else {
                 forms[i].dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
               }
