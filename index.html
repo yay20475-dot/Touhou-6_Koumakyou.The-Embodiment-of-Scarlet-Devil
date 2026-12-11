@@ -153,38 +153,27 @@
       }
     }
   }
-  var autoState = { 16: false, 90: false };
-  var manualPressed = { 16: false, 90: false };
-  var autoZTimer = null;
-  var autoZToggle = false;
-  var gameStarted = false;
-  var zPressCount = 0;
+  var autoState = { 16: false, 90: false }, manualPressed = { 16: false, 90: false };
+  var autoZTimer = null, autoZToggle = false, gameStarted = false, zPressCount = 0;
 
   function fireGameKey(type, code) {
     if (type === 'keyup' && window.GAME && GAME.state !== GAME.states.RUNNING) {
       if (code === 90 || code === 13) {
         var r = document.querySelector('form[eval-radios] input[type="radio"]:checked');
-        if (r && r.scrollHeight && r.form) {
-          r.form.submit();
-          return;
-        }
+        if (r && r.scrollHeight && r.form) { r.form.submit(); return; }
       } else if (code === 38 || code === 40) {
         var ls = Array.prototype.filter.call(document.querySelectorAll('form[eval-radios] input[type="radio"]'), function(v) { return v.scrollHeight && !v.disabled; });
         var idx = ls.findIndex(function(v) { return v.checked; });
         if (ls.length) {
           var next = ls[(idx + (code === 40 ? 1 : ls.length - 1)) % ls.length];
-          next.checked = true;
-          next.focus();
+          next.checked = true; next.focus();
           if (window.RES && RES.se_select00) RES.se_select00.replay();
           return;
         }
       }
     }
     var ev = new KeyboardEvent(type, {
-      keyCode: code,
-      which: code,
-      bubbles: true,
-      cancelable: true,
+      keyCode: code, which: code, bubbles: true, cancelable: true,
       shiftKey: (code === 16 && type === 'keydown') || autoState[16] || manualPressed[16],
       ctrlKey: (code === 17 && type === 'keydown')
     });
@@ -205,7 +194,6 @@
     var btnZ = document.getElementById('btnZ');
     if (btnZ) btnZ.style.background = 'red';
     fireGameKey('keydown', 90);
-
     autoZTimer = setInterval(function() {
       if (!autoState[90] || manualPressed[90]) return;
       autoZToggle = !autoZToggle;
@@ -221,44 +209,26 @@
   }
 
   function stopAutoZ() {
-    if (autoZTimer) {
-      clearInterval(autoZTimer);
-      autoZTimer = null;
-    }
+    if (autoZTimer) { clearInterval(autoZTimer); autoZTimer = null; }
   }
 
   function kd(e, keyCode) {
-    if (keyCode === 16 || keyCode === 90) {
-      manualPressed[keyCode] = true;
-    }
-    if (keyCode === 90 && autoState[90]) {
-      stopAutoZ();
-    }
-
+    if (keyCode === 16 || keyCode === 90) manualPressed[keyCode] = true;
+    if (keyCode === 90 && autoState[90]) stopAutoZ();
     if (e) e.style.background = 'red';
     fireGameKey('keydown', keyCode);
-
     if (!gameStarted && (keyCode === 90 || keyCode === 32)) {
       zPressCount++;
-      if (zPressCount >= 2) {
-        gameStarted = true;
-        updateToggleVisibility();
-      }
+      if (zPressCount >= 2) { gameStarted = true; updateToggleVisibility(); }
     }
   }
 
   function ku(e, keyCode) {
-    if (keyCode === 16 || keyCode === 90) {
-      manualPressed[keyCode] = false;
-    }
+    if (keyCode === 16 || keyCode === 90) manualPressed[keyCode] = false;
     if (keyCode === 16 && autoState[16]) return;
-
     if (e) e.style.background = '#222';
     fireGameKey('keyup', keyCode);
-
-    if (keyCode === 90 && autoState[90]) {
-      startAutoZ();
-    }
+    if (keyCode === 90 && autoState[90]) startAutoZ();
   }
 
   function toggleAutoKey(keyCode, isAuto) {
@@ -291,11 +261,7 @@
 
   function updateToggleVisibility() {
     var joyEl = document.getElementById('wrapJoystick');
-    if (isFullScreen() || gameStarted) {
-      if (joyEl) joyEl.style.display = 'none';
-    } else {
-      if (joyEl) joyEl.style.display = 'inline-block';
-    }
+    if (joyEl) joyEl.style.display = (isFullScreen() || gameStarted) ? 'none' : 'inline-block';
   }
 
   window.addEventListener('keydown', function(e) {
@@ -303,18 +269,12 @@
     var code = e.keyCode || e.which;
     if (!gameStarted && (code === 90 || code === 32)) {
       zPressCount++;
-      if (zPressCount >= 2) {
-        gameStarted = true;
-        updateToggleVisibility();
-      }
+      if (zPressCount >= 2) { gameStarted = true; updateToggleVisibility(); }
     }
   }, true);
 
-  var dpadEl = document.getElementById('dpadControls');
-  var joyZone = document.getElementById('joystickZone');
-  var joyKnob = document.getElementById('joystickKnob');
-  var joyActiveId = null;
-  var joyKeys = { 37: false, 38: false, 39: false, 40: false };
+  var dpadEl = document.getElementById('dpadControls'), joyZone = document.getElementById('joystickZone'), joyKnob = document.getElementById('joystickKnob');
+  var joyActiveId = null, joyKeys = { 37: false, 38: false, 39: false, 40: false };
 
   function toggleCtrlMode(isJoy) {
     if (isJoy) {
@@ -337,42 +297,23 @@
   function resetJoystick() {
     joyActiveId = null;
     joyKnob.style.transform = 'translate(0px, 0px)';
-    setJoyKey(37, false);
-    setJoyKey(38, false);
-    setJoyKey(39, false);
-    setJoyKey(40, false);
+    setJoyKey(37, false); setJoyKey(38, false); setJoyKey(39, false); setJoyKey(40, false);
   }
 
   function handleJoystickMove(clientX, clientY) {
     var rect = joyZone.getBoundingClientRect();
-    var cx = rect.left + rect.width / 2;
-    var cy = rect.top + rect.height / 2;
-    var dx = clientX - cx;
-    var dy = clientY - cy;
-    var maxR = 75;
-    var dead = 22;
+    var dx = clientX - (rect.left + rect.width / 2), dy = clientY - (rect.top + rect.height / 2);
     var dist = Math.hypot(dx, dy);
-
-    if (dist < dead) {
+    if (dist < 22) {
       joyKnob.style.transform = 'translate(0px, 0px)';
-      setJoyKey(37, false);
-      setJoyKey(38, false);
-      setJoyKey(39, false);
-      setJoyKey(40, false);
+      setJoyKey(37, false); setJoyKey(38, false); setJoyKey(39, false); setJoyKey(40, false);
       return;
     }
-
-    var angle = Math.atan2(dy, dx);
-    var snapAngle = Math.round(angle / (Math.PI / 4)) * (Math.PI / 4);
-    var clampedDist = Math.min(dist, maxR);
-    var snapX = Math.cos(snapAngle) * clampedDist;
-    var snapY = Math.sin(snapAngle) * clampedDist;
-
-    joyKnob.style.transform = 'translate(' + snapX + 'px, ' + snapY + 'px)';
-
+    var snapAngle = Math.round(Math.atan2(dy, dx) / (Math.PI / 4)) * (Math.PI / 4);
+    var clampedDist = Math.min(dist, 75);
+    joyKnob.style.transform = 'translate(' + (Math.cos(snapAngle) * clampedDist) + 'px, ' + (Math.sin(snapAngle) * clampedDist) + 'px)';
     var dir = Math.round(snapAngle / (Math.PI / 4));
     if (dir < 0) dir += 8;
-
     setJoyKey(39, dir === 0 || dir === 1 || dir === 7);
     setJoyKey(40, dir === 1 || dir === 2 || dir === 3);
     setJoyKey(37, dir === 3 || dir === 4 || dir === 5);
@@ -385,31 +326,20 @@
     joyZone.setPointerCapture(e.pointerId);
     handleJoystickMove(e.clientX, e.clientY);
   });
-
   joyZone.addEventListener('pointermove', function(e) {
-    if (e.pointerId === joyActiveId) {
-      handleJoystickMove(e.clientX, e.clientY);
-    }
+    if (e.pointerId === joyActiveId) handleJoystickMove(e.clientX, e.clientY);
   });
-
   function endJoystick(e) {
-    if (e.pointerId === joyActiveId) {
-      resetJoystick();
-    }
+    if (e.pointerId === joyActiveId) resetJoystick();
   }
-
   joyZone.addEventListener('pointerup', endJoystick);
   joyZone.addEventListener('pointercancel', endJoystick);
   joyZone.addEventListener('lostpointercapture', resetJoystick);
   document.addEventListener('fullscreenchange', updateToggleVisibility);
   document.addEventListener('webkitfullscreenchange', updateToggleVisibility);
 
-  document.getElementById('softkbd').addEventListener('touchstart', function(e) {
-    e.preventDefault();
-  }, { passive: false });
-  document.getElementById('softkbd').addEventListener('touchmove', function(e) {
-    e.preventDefault();
-  }, { passive: false });
+  document.getElementById('softkbd').addEventListener('touchstart', function(e) { e.preventDefault(); }, { passive: false });
+  document.getElementById('softkbd').addEventListener('touchmove', function(e) { e.preventDefault(); }, { passive: false });
 </script>
 <div id="res" class="hidden">
 	<img id="title01s" src="res/title01s.png" />
