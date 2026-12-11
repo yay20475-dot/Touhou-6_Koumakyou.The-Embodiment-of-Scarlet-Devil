@@ -11,14 +11,6 @@
 .main {
   margin-top: 60px !important;
 }
-form.select-char .menu-line img {
-  display: inline-block !important;
-  opacity: 1 !important;
-  visibility: visible !important;
-}
-form.select-char .menu-line img:nth-child(2) {
-  display: none !important;
-}
   #m-controls {
     position: fixed; top: 10px; right: 16px; z-index: 1001;
     background: transparent; color: #fff; padding: 10px 14px;
@@ -58,16 +50,29 @@ form.select-char .menu-line img:nth-child(2) {
   }
   #m-controls { font-size: 16px; }
   #m-controls label { margin-left: 8px; }
-.menu-diff-extra {
-  background-image: url("res/select05.png") !important;
-  background-repeat: no-repeat !important;
-  width: 256px;
-  height: 64px;
-}
+  body.low-bg .game > .ui-obj[class*="bg-stg"] * {
+    display: none !important;
+  }
+  body.low-bg .screen.title,
+  body.low-bg .screen.select {
+    background-image: none !important;
+    background: linear-gradient(180deg, #3b1214 0%, #24110b 100%) !important;
+  }
+  body.low-bg #bg_score {
+    content: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='1' height='1'><rect fill='%232e1110' width='1' height='1'/></svg>") !important;
+    background: linear-gradient(180deg, #3b1214 0%, #24110b 100%) !important;
+  }
+  body.low-bg .bg-stg1 { background: linear-gradient(180deg, #040a14 0%, #0b2239 100%) !important; }
+  body.low-bg .bg-stg2 { background: linear-gradient(180deg, #0b3b60 0%, #1d70b8 100%) !important; }
+  body.low-bg .bg-stg3 { background: linear-gradient(180deg, #4a151b 0%, #1e4620 100%) !important; }
+  body.low-bg .bg-stg4 { background: linear-gradient(180deg, #2b1a10 0%, #4e3222 100%) !important; }
+  body.low-bg .bg-stg5 { background: linear-gradient(180deg, #42181d 0%, #3a3a40 100%) !important; }
+  body.low-bg .bg-stg6 { background: linear-gradient(180deg, #16161a 0%, #2c2c34 100%) !important; }
 </style>
 <body>
 <div id="m-controls">
   <div>
+    <label><input type="checkbox" id="lowBg" onchange="toggleLowBg(this.checked)">Low Background</label>
     <label><input type="checkbox" id="muteAudio" onchange="toggleAudio(this.checked)">Mute Audio</label>
     <label><input type="checkbox" id="lowFps1" onchange="updateFpsScale()">Low FPS</label>
     <label><input type="checkbox" id="lowFps2" onchange="updateFpsScale()">Low FPS 2</label>
@@ -711,8 +716,6 @@ form.select-char .menu-line img:nth-child(2) {
 	</script>
 	<!-- stg6 -->
 	<img id="stg6enm2" src="res/stg6enm2.png" />
-	<img id="stgexenm" src="res/stgexenm.png" />
-	<canvas id="stgexenmR" from="stgexenm 0 0 64 64" transform="mirror:x"></canvas>
 	<canvas id="stg6enmR" from="stg6enm2 64 0 128 80" transform="mirror:x"></canvas>
 	<img id="stg6bg" src="res/stg6bg.png" />
 	<canvas id="stg6bg_wall" from="stg6bg 0 0 256 128" transform="mirror:0,x" stack="y" scale="1.5"></canvas>
@@ -1098,16 +1101,6 @@ form.select-char .menu-line img:nth-child(2) {
 				newFrame('stg6enmR',  64, 0, 64, 80),
 			])
 
-			newBossFrame('Flandre', [
-				newFrame('stgexenm', 0, 0, 64, 64),
-			], [
-				newFrame('stgexenm', 0, 0, 64, 64),
-			], [
-				newFrame('stgexenm', 0, 0, 64, 64),
-			], [
-				newFrame('stgexenmR', 0, 0, 64, 64),
-			])
-
 			_t.Fire = array(4, function(i) {
 				return newFrame('etama3', i*32, 192, 32, 32, 0, 0, { rotate:true })
 			})
@@ -1461,8 +1454,6 @@ form.select-char .menu-line img:nth-child(2) {
 	<script type="text/html" id="st_stg6_diag27">既然月亮如此鲜红</script>
 	<script type="text/html" id="st_stg6_diag28">看来会成为欢愉之夜呢</script>
 	<script type="text/html" id="st_stg6_diag29">看来会成为永远之夜呢</script>
-	<!-- extra stage -->
-	<script type="text/html" id="st_stgex_sc2">Q.E.D.「495年の波紋」</script>
 	<!-- sfx -->
 	<audio preload oncanplaythrough="this.complete=true" class="se" id="se_graze" src="res/se_graze.mp3" replay-queue="4"></audio>
 	<audio preload oncanplaythrough="this.complete=true" class="se" id="se_pldead00" src="res/se_pldead00.mp3"></audio>
@@ -1868,7 +1859,7 @@ form.select-char .menu-line img:nth-child(2) {
 				<label class="menu menu-title-start"></label>
 			</div>
 			<div class="menu-line">
-				<input type="radio" value="window.isExtraStart = true; resetAndStart(newStageEx());" />
+				<input type="radio" disabled />
 				<label class="menu menu-title-extra-start"></label>
 			</div>
 			<div class="menu-line">
@@ -1905,7 +1896,6 @@ form.select-char .menu-line img:nth-child(2) {
 <script src="js/stg4.js"></script>
 <script src="js/stg5.js"></script>
 <script src="js/stg6.js"></script>
-<script src="js/stgex.js"></script>
 <script src="js/index.js"></script>
 <script>
   document.addEventListener('touchstart', function unlockAudio() {
