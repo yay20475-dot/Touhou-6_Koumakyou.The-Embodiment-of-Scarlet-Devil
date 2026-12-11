@@ -174,18 +174,19 @@ form.select-char .menu-line img:nth-child(2) {
         } else if (GAME.state === GAME.states.SELECT_CHAR) {
           activeForm = document.querySelector('form.select-char');
         } else if (GAME.state === GAME.states.SELECT_BOMB) {
-          activeForm = document.querySelector('form.select-bomb');
-          if (activeForm && (code === 90 || code === 13)) {
-            if (typeof isPracticeMode === 'function' && isPracticeMode()) {
-              if (!window.pracBombZCount) window.pracBombZCount = 0;
-              window.pracBombZCount++;
-              if (window.pracBombZCount < 2) {
-                return;
-              }
-              window.pracBombZCount = 0;
+          if (code === 90 || code === 13) {
+            try { if (window.RES && RES.se_ok00) RES.se_ok00.replay(); } catch (err) {}
+            if (window.isExtraStart) {
+              resetAndStart(newStageEx());
+            } else if (typeof isPracticeMode === 'function' && isPracticeMode()) {
+              changeGameState('SELECT_STAGE');
+            } else {
+              resetAndStart();
             }
+            return;
           }
-        } else if (GAME.state === GAME.states.SELECT_STAGE) {
+          activeForm = document.querySelector('form.select-bomb');
+		} else if (GAME.state === GAME.states.SELECT_STAGE) {
           activeForm = document.querySelector('form.select-stage');
         } else if (GAME.state === GAME.states.PAUSE || GAME.state === GAME.states.OVER) {
           activeForm = document.querySelector('form.menu-pause');
@@ -2015,6 +2016,21 @@ form.select-char .menu-line img:nth-child(2) {
       }, 0);
     }
   };
+  window.addEventListener('keydown', function(e) {
+    var code = e.keyCode || e.which;
+    if (window.GAME && GAME.state === GAME.states.SELECT_BOMB && (code === 90 || code === 13)) {
+      e.preventDefault();
+      e.stopImmediatePropagation();
+      try { if (window.RES && RES.se_ok00) RES.se_ok00.replay(); } catch (err) {}
+      if (window.isExtraStart) {
+        resetAndStart(newStageEx());
+      } else if (typeof isPracticeMode === 'function' && isPracticeMode()) {
+        changeGameState('SELECT_STAGE');
+      } else {
+        resetAndStart();
+      }
+    }
+  }, true);
 </script>
 </body>
 </html>
