@@ -697,6 +697,8 @@
 	</script>
 	<!-- stg6 -->
 	<img id="stg6enm2" src="res/stg6enm2.png" />
+	<img id="stgexenm" src="res/stgexenm.png" />
+	<canvas id="stgexenmR" from="stgexenm 0 0 64 64" transform="mirror:x"></canvas>
 	<canvas id="stg6enmR" from="stg6enm2 64 0 128 80" transform="mirror:x"></canvas>
 	<img id="stg6bg" src="res/stg6bg.png" />
 	<canvas id="stg6bg_wall" from="stg6bg 0 0 256 128" transform="mirror:0,x" stack="y" scale="1.5"></canvas>
@@ -1082,6 +1084,16 @@
 				newFrame('stg6enmR',  64, 0, 64, 80),
 			])
 
+			newBossFrame('Flandre', [
+				newFrame('stgexenm', 0, 0, 64, 64),
+			], [
+				newFrame('stgexenm', 0, 0, 64, 64),
+			], [
+				newFrame('stgexenm', 0, 0, 64, 64),
+			], [
+				newFrame('stgexenmR', 0, 0, 64, 64),
+			])
+
 			_t.Fire = array(4, function(i) {
 				return newFrame('etama3', i*32, 192, 32, 32, 0, 0, { rotate:true })
 			})
@@ -1463,6 +1475,8 @@
 	<audio preload oncanplaythrough="this.complete=true" class="se" id="se_stg3_tan" src="res/se_stg3_tan.mp3"></audio>
 	<audio preload oncanplaythrough="this.complete=true" class="se" id="se_stg3_lz" src="res/se_stg3_lz.mp3"></audio>
 	<audio preload oncanplaythrough="this.complete=true" class="se" id="se_stg3_fire1" src="res/se_stg3_fire1.mp3"></audio>
+	<!-- extra stage -->
+	<script type="text/html" id="st_stgex_sc2">Q.E.D.「495年の波紋」</script>
 	<!--- bgms -->
 	<audio complete="true" loop="true" class="bgm" id="bgm_title" audio-src="res/bgm_title.mp3"></audio>
 	<!--
@@ -1840,7 +1854,7 @@
 				<label class="menu menu-title-start"></label>
 			</div>
 			<div class="menu-line">
-				<input type="radio" disabled />
+				<input type="radio" value="window.isExtraStart = true; resetAndStart(newStageEx());" />
 				<label class="menu menu-title-extra-start"></label>
 			</div>
 			<div class="menu-line">
@@ -1877,6 +1891,7 @@
 <script src="js/stg4.js"></script>
 <script src="js/stg5.js"></script>
 <script src="js/stg6.js"></script>
+<script src="js/stgex.js"></script>
 <script src="js/index.js"></script>
 <script>
   document.addEventListener('touchstart', function unlockAudio() {
