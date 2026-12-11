@@ -180,6 +180,16 @@
           activeForm = document.querySelector('form.select-char');
         } else if (GAME.state === GAME.states.SELECT_BOMB) {
           activeForm = document.querySelector('form.select-bomb');
+          if (activeForm && (code === 90 || code === 13)) {
+            if (typeof isPracticeMode === 'function' && isPracticeMode()) {
+              if (!window.pracBombZCount) window.pracBombZCount = 0;
+              window.pracBombZCount++;
+              if (window.pracBombZCount < 2) {
+                return;
+              }
+              window.pracBombZCount = 0;
+            }
+          }
         } else if (GAME.state === GAME.states.SELECT_STAGE) {
           activeForm = document.querySelector('form.select-stage');
         } else if (GAME.state === GAME.states.PAUSE || GAME.state === GAME.states.OVER) {
