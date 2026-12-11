@@ -200,24 +200,6 @@
         }
       }
     }
-              } else {
-                forms[i].dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-              }
-              return;
-            }
-          }
-        }
-      } else if (code === 38 || code === 40) {
-        var ls = Array.prototype.filter.call(document.querySelectorAll('form[eval-radios] input[type="radio"]'), function(v) { return v.scrollHeight && !v.disabled; });
-        var idx = ls.findIndex(function(v) { return v.checked; });
-        if (ls.length) {
-          var next = ls[(idx + (code === 40 ? 1 : ls.length - 1)) % ls.length];
-          next.checked = true; next.focus();
-          if (window.RES && RES.se_select00) RES.se_select00.replay();
-          return;
-        }
-      }
-    }
     var ev = new KeyboardEvent(type, {
       keyCode: code, which: code, bubbles: true, cancelable: true,
       shiftKey: (code === 16 && type === 'keydown') || autoState[16] || manualPressed[16],
