@@ -9,7 +9,7 @@
 </head>
 <style>
 .main {
-  margin-top: 95px !important;
+  margin-top: 143px !important;
 }
   #m-controls {
     position: fixed; top: 10px; right: 16px; z-index: 1001;
@@ -153,7 +153,13 @@
       }
     }
   }
-  var autoState = { 16: false, 90: false }, manualPressed = { 16: false, 90: false };
+  var autoState = { 16: false, 90: false };
+  var manualPressed = { 16: false, 90: false };
+  var autoZTimer = null;
+  var autoZToggle = false;
+  var gameStarted = false;
+  var zPressCount = 0;
+
   function fireGameKey(type, code) {
     if (type === 'keyup' && window.GAME && GAME.state !== GAME.states.RUNNING) {
       if (code === 90 || code === 13) {
@@ -175,7 +181,8 @@
       }
     }
     var ev = new Event(type, { bubbles: true });
-    ev.which = code; ev.keyCode = code;
+    ev.which = code;
+    ev.keyCode = code;
     ev.shiftKey = (code === 16 && type === 'keydown') || autoState[16] || manualPressed[16];
     ev.ctrlKey = (code === 17 && type === 'keydown');
     var target = (document.activeElement && document.activeElement.tagName === 'INPUT') ? document.activeElement : window;
@@ -186,25 +193,122 @@
       if (code === 17) GAME.keyste.ctrlKey = (type === 'keydown');
     }
   }
-  function kd(el, code) {
-    if (code === 16 || code === 90) manualPressed[code] = true;
-    if (el) el.style.background = 'red';
-    fireGameKey('keydown', code);
-  }
-  function ku(el, code) {
-    if (code === 16 || code === 90) manualPressed[code] = false;
-    if ((code === 16 && autoState[16]) || (code === 90 && autoState[90])) return;
-    if (el) el.style.background = '#222';
-    fireGameKey('keyup', code);
-  }
-  function toggleAutoKey(code, isAuto) {
-    autoState[code] = isAuto;
-    var btn = document.getElementById(code === 90 ? 'btnZ' : 'btnShift');
-    isAuto ? kd(btn, code) : ku(btn, code);
+
+  function startAutoZ() {
+    stopAutoZ();
+    autoZToggle = true;
+    var btnZ = document.getElementById('btnZ');
+    if (btnZ) btnZ.style.background = 'red';
+    fireGameKey('keydown', 90);
+
+    autoZTimer = setInterval(function() {
+      if (!autoState[90] || manualPressed[90]) return;
+      autoZToggle = !autoZToggle;
+      var btn = document.getElementById('btnZ');
+      if (autoZToggle) {
+        if (btn) btn.style.background = 'red';
+        fireGameKey('keydown', 90);
+      } else {
+        if (btn) btn.style.background = '#222';
+        fireGameKey('keyup', 90);
+      }
+    }, 30);
   }
 
-  var dpadEl = document.getElementById('dpadControls'), joyZone = document.getElementById('joystickZone'), joyKnob = document.getElementById('joystickKnob');
-  var joyActiveId = null, joyKeys = { 37: false, 38: false, 39: false, 40: false };
+  function stopAutoZ() {
+    if (autoZTimer) {
+      clearInterval(autoZTimer);
+      autoZTimer = null;
+    }
+  }
+
+  function kd(e, keyCode) {
+    if (keyCode === 16 || keyCode === 90) {
+      manualPressed[keyCode] = true;
+    }
+    if (keyCode === 90 && autoState[90]) {
+      stopAutoZ();
+    }
+
+    if (e) e.style.background = 'red';
+    fireGameKey('keydown', keyCode);
+
+    if (!gameStarted && (keyCode === 90 || keyCode === 32)) {
+      zPressCount++;
+      if (zPressCount >= 2) {
+        gameStarted = true;
+        updateToggleVisibility();
+      }
+    }
+  }
+
+  function ku(e, keyCode) {
+    if (keyCode === 16 || keyCode === 90) {
+      manualPressed[keyCode] = false;
+    }
+    if (keyCode === 16 && autoState[16]) return;
+
+    if (e) e.style.background = '#222';
+    fireGameKey('keyup', keyCode);
+
+    if (keyCode === 90 && autoState[90]) {
+      startAutoZ();
+    }
+  }
+
+  function toggleAutoKey(keyCode, isAuto) {
+    autoState[keyCode] = isAuto;
+    var btnEl = keyCode === 90 ? document.getElementById('btnZ') : document.getElementById('btnShift');
+    if (keyCode === 90) {
+      if (isAuto) {
+        if (!manualPressed[90]) startAutoZ();
+      } else {
+        stopAutoZ();
+        if (!manualPressed[90]) {
+          if (btnEl) btnEl.style.background = '#222';
+          fireGameKey('keyup', 90);
+        }
+      }
+    } else if (keyCode === 16) {
+      if (isAuto) {
+        if (btnEl) btnEl.style.background = 'red';
+        fireGameKey('keydown', 16);
+      } else if (!manualPressed[16]) {
+        if (btnEl) btnEl.style.background = '#222';
+        fireGameKey('keyup', 16);
+      }
+    }
+  }
+
+  function isFullScreen() {
+    return !!(document.fullscreenElement || document.webkitFullscreenElement || document.mozFullScreenElement || document.msFullscreenElement);
+  }
+
+  function updateToggleVisibility() {
+    var joyEl = document.getElementById('wrapJoystick');
+    if (isFullScreen() || gameStarted) {
+      if (joyEl) joyEl.style.display = 'none';
+    } else {
+      if (joyEl) joyEl.style.display = 'inline-block';
+    }
+  }
+
+  window.addEventListener('keydown', function(e) {
+    var code = e.keyCode || e.which;
+    if (!gameStarted && (code === 90 || code === 32)) {
+      zPressCount++;
+      if (zPressCount >= 2) {
+        gameStarted = true;
+        updateToggleVisibility();
+      }
+    }
+  }, true);
+
+  var dpadEl = document.getElementById('dpadControls');
+  var joyZone = document.getElementById('joystickZone');
+  var joyKnob = document.getElementById('joystickKnob');
+  var joyActiveId = null;
+  var joyKeys = { 37: false, 38: false, 39: false, 40: false };
 
   function toggleCtrlMode(isJoy) {
     if (isJoy) {
@@ -232,26 +336,6 @@
     setJoyKey(39, false);
     setJoyKey(40, false);
   }
-
-  function hideJoystickBtn() {
-    var wrap = document.getElementById('wrapJoystick');
-    if (wrap) wrap.style.display = 'none';
-  }
-
-  window.addEventListener('keydown', function(e) {
-    var code = e.keyCode || e.which;
-    if (code === 90 || code === 32) {
-      hideJoystickBtn();
-    }
-  }, true);
-
-  var origKd = kd;
-  kd = function(el, code) {
-    if (code === 90 || code === 32) {
-      hideJoystickBtn();
-    }
-    origKd(el, code);
-  };
 
   function handleJoystickMove(clientX, clientY) {
     var rect = joyZone.getBoundingClientRect();
@@ -310,6 +394,8 @@
 
   joyZone.addEventListener('pointerup', endJoystick);
   joyZone.addEventListener('pointercancel', endJoystick);
+  document.addEventListener('fullscreenchange', updateToggleVisibility);
+  document.addEventListener('webkitfullscreenchange', updateToggleVisibility);
 
   document.getElementById('softkbd').addEventListener('touchstart', function(e) {
     e.preventDefault();
