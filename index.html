@@ -13,8 +13,9 @@
 }
   #m-controls {
     position: fixed; top: 10px; right: 16px; z-index: 1001;
-    background: rgba(0,0,0,0.65); color: #fff; padding: 10px 14px;
-    border-radius: 10px; font-family: Arial, sans-serif; font-size: 22px;
+    background: transparent; color: #fff; padding: 10px 14px;
+    text-shadow: 1px 1px 2px #000;
+    font-family: Arial, sans-serif; font-size: 16px;
     user-select: none; -webkit-user-select: none; text-align: right;
   }
   #m-controls input[type="checkbox"] {
@@ -157,60 +158,61 @@
   var autoZTimer = null, autoZToggle = false, gameStarted = false, zPressCount = 0;
 
   function fireGameKey(type, code) {
-    if (type === 'keyup' && window.GAME && GAME.state !== GAME.states.RUNNING) {
-      var activeForm = null;
-      if (GAME.state === GAME.states.TITLE) {
-        activeForm = document.querySelector('.screen.title form[ui-show*="TITLE"]');
-      } else if (GAME.state === GAME.states.MENU) {
-        activeForm = document.querySelector('form.menu-title');
-      } else if (GAME.state === GAME.states.SELECT_DIFF) {
-        activeForm = document.querySelector('form.select-diff');
-      } else if (GAME.state === GAME.states.SELECT_CHAR) {
-        activeForm = document.querySelector('form.select-char');
-      } else if (GAME.state === GAME.states.SELECT_BOMB) {
-        activeForm = document.querySelector('form.select-bomb');
-      } else if (GAME.state === GAME.states.SELECT_STAGE) {
-        activeForm = document.querySelector('form.select-stage');
-      } else if (GAME.state === GAME.states.PAUSE || GAME.state === GAME.states.OVER) {
-        activeForm = document.querySelector('form.menu-pause');
-      }
+    if (window.GAME && GAME.state !== GAME.states.RUNNING) {
+      if (type === 'keyup') {
+        var activeForm = null;
+        if (GAME.state === GAME.states.TITLE) {
+          activeForm = document.querySelector('.screen.title form[ui-show*="TITLE"]');
+        } else if (GAME.state === GAME.states.MENU) {
+          activeForm = document.querySelector('form.menu-title');
+        } else if (GAME.state === GAME.states.SELECT_DIFF) {
+          activeForm = document.querySelector('form.select-diff');
+        } else if (GAME.state === GAME.states.SELECT_CHAR) {
+          activeForm = document.querySelector('form.select-char');
+        } else if (GAME.state === GAME.states.SELECT_BOMB) {
+          activeForm = document.querySelector('form.select-bomb');
+        } else if (GAME.state === GAME.states.SELECT_STAGE) {
+          activeForm = document.querySelector('form.select-stage');
+        } else if (GAME.state === GAME.states.PAUSE || GAME.state === GAME.states.OVER) {
+          activeForm = document.querySelector('form.menu-pause');
+        }
 
-      if (activeForm) {
-        if (code === 90 || code === 13) {
-          var r = activeForm.querySelector('input[type="radio"]:checked') || activeForm.querySelector('input[type="radio"]:not(:disabled)');
-          if (r && !r.disabled) {
-            r.checked = true;
-            if (window.RES && RES.se_ok00) RES.se_ok00.replay();
-            if (r.value) {
-              eval(r.value);
-            } else {
-              activeForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+        if (activeForm) {
+          if (code === 90 || code === 13) {
+            var r = activeForm.querySelector('input[type="radio"]:checked') || activeForm.querySelector('input[type="radio"]:not(:disabled)');
+            if (r && !r.disabled) {
+              r.checked = true;
+              if (window.RES && RES.se_ok00) RES.se_ok00.replay();
+              if (r.value) {
+                eval(r.value);
+              } else {
+                activeForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+              }
             }
-            return;
-          }
-        } else if (code === 37 || code === 38 || code === 39 || code === 40) {
-          var ls = Array.prototype.filter.call(activeForm.querySelectorAll('input[type="radio"]'), function(v) { return !v.disabled; });
-          if (ls.length > 0) {
-            var idx = ls.findIndex(function(v) { return v.checked; });
-            if (idx === -1) idx = 0;
-            var step = (code === 39 || code === 40) ? 1 : (ls.length - 1);
-            var next = ls[(idx + step) % ls.length];
-            next.checked = true;
-            next.focus();
-            if (typeof checkRadio === 'function') checkRadio(next);
-            if (window.RES && RES.se_select00) RES.se_select00.replay();
-            return;
-          }
-        } else if (code === 88 || code === 27) {
-          var escFn = activeForm.getAttribute('onescape');
-          if (escFn) {
-            if (window.RES && RES.se_cancel00) RES.se_cancel00.replay();
-            eval(escFn);
-            return;
+          } else if (code === 37 || code === 38 || code === 39 || code === 40) {
+            var ls = Array.prototype.filter.call(activeForm.querySelectorAll('input[type="radio"]'), function(v) { return !v.disabled; });
+            if (ls.length > 0) {
+              var idx = ls.findIndex(function(v) { return v.checked; });
+              if (idx === -1) idx = 0;
+              var step = (code === 39 || code === 40) ? 1 : (ls.length - 1);
+              var next = ls[(idx + step) % ls.length];
+              next.checked = true;
+              next.focus();
+              if (typeof checkRadio === 'function') checkRadio(next);
+              if (window.RES && RES.se_select00) RES.se_select00.replay();
+            }
+          } else if (code === 88 || code === 27) {
+            var escFn = activeForm.getAttribute('onescape');
+            if (escFn) {
+              if (window.RES && RES.se_cancel00) RES.se_cancel00.replay();
+              eval(escFn);
+            }
           }
         }
       }
+      return;
     }
+
     var ev = new KeyboardEvent(type, {
       keyCode: code, which: code, bubbles: true, cancelable: true,
       shiftKey: (code === 16 && type === 'keydown') || autoState[16] || manualPressed[16],
