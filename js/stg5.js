@@ -488,7 +488,12 @@ function sakuyaSC3C(from) {
 
 function newStage5(difficulty, next) {
 	var stage = {};
-	stage.hook = newStgHook();
+	var baseHook = newStgHook();
+	stage.hook = function(sec) {
+		SPRITE.eachObj(function(i, v) { v.disabled = false; }, 'Player');
+		SPRITE.eachObj(function(i, v) { v.disabled = false; }, 'Dannmaku');
+		if (baseHook) baseHook.apply(this, arguments);
+	};
 	stage.init = newStgSecInit('sec0', {
 		bgelem: $('.bg-stg5'),
 		bganim: newStg5BgAnim,
