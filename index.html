@@ -1779,10 +1779,6 @@ form.select-char .menu-line img:nth-child(2) {
 				<input type="radio" value="changeGameState('SELECT_CHAR')" />
 				<label class="menu menu-diff-lunatic"></label>
 			</div>
-			<div class="menu-line extra-only" style="display:none;">
-				<input type="radio" value="changeGameState('SELECT_CHAR')" />
-				<label class="menu menu-diff-extra"></label>
-			</div>
 		</form>
 		<form class="select-char absolute ui" eval-radios
 			ui-focus="GAME.state == GAME.states.SELECT_CHAR"
@@ -1868,15 +1864,15 @@ form.select-char .menu-line img:nth-child(2) {
 			ui-focus="GAME.state == GAME.states.MENU"
 			onescape="checkRadio($i('input', $i('.menu-title-quit').parentNode))">
 			<div class="menu-line">
-				<input type="radio" value="window.isExtraStart = false; changeGameState('SELECT_DIFF')" />
+				<input type="radio" value="changeGameState('SELECT_DIFF')" />
 				<label class="menu menu-title-start"></label>
 			</div>
 			<div class="menu-line">
-				<input type="radio" value="window.isExtraStart = true; changeGameState('SELECT_DIFF')" />
+				<input type="radio" value="window.isExtraStart = true; resetAndStart(newStageEx());" />
 				<label class="menu menu-title-extra-start"></label>
 			</div>
 			<div class="menu-line">
-				<input type="radio" value="window.isExtraStart = false; changeGameState('SELECT_DIFF')" />
+				<input type="radio" value="changeGameState('SELECT_DIFF')" />
 				<label class="menu menu-title-practice-start"></label>
 			</div>
 			<div class="menu-line">
