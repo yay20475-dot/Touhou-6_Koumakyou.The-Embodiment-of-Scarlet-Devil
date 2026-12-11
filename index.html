@@ -201,10 +201,13 @@
             var r = activeForm.querySelector('input[type="radio"]:checked') || activeForm.querySelector('input[type="radio"]:not(:disabled)');
             if (r && !r.disabled) {
               r.checked = true;
+              r.click();
               if (window.RES && RES.se_ok00) RES.se_ok00.replay();
-              if (r.value) {
+              if (r.value && GAME.state !== GAME.states.RUNNING) {
                 eval(r.value);
-              } else {
+              }
+            }
+          } else {
                 activeForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
               }
             }
@@ -1988,19 +1991,25 @@
   window.changeGameState = function(state) {
     if (typeof origChangeGameState === 'function') origChangeGameState(state);
     if (state === 'SELECT_DIFF') {
-      var diffLines = document.querySelectorAll('form.select-diff .menu-line');
-      for (var i = 0; i < diffLines.length; i++) {
-        var isExtraLine = diffLines[i].classList.contains('extra-only');
-        if (window.isExtraStart) {
-          diffLines[i].style.display = isExtraLine ? 'block' : 'none';
-          if (isExtraLine) {
-            var r = diffLines[i].querySelector('input[type="radio"]');
-            if (r) { r.checked = true; r.focus(); if (typeof checkRadio === 'function') checkRadio(r); }
+      setTimeout(function() {
+        var diffLines = document.querySelectorAll('form.select-diff .menu-line');
+        var firstVisibleRadio = null;
+        for (var i = 0; i < diffLines.length; i++) {
+          var isExtraLine = diffLines[i].classList.contains('extra-only');
+          var show = window.isExtraStart ? isExtraLine : !isExtraLine;
+          diffLines[i].style.display = show ? 'block' : 'none';
+          var r = diffLines[i].querySelector('input[type="radio"]');
+          if (r) {
+            r.disabled = !show;
+            if (show && !firstVisibleRadio) firstVisibleRadio = r;
           }
-        } else {
-          diffLines[i].style.display = isExtraLine ? 'none' : 'block';
         }
-      }
+        if (firstVisibleRadio) {
+          firstVisibleRadio.checked = true;
+          firstVisibleRadio.focus();
+          if (typeof checkRadio === 'function') checkRadio(firstVisibleRadio);
+        }
+      }, 0);
     }
   };
 </script>
