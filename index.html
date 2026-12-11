@@ -50,29 +50,16 @@
   }
   #m-controls { font-size: 16px; }
   #m-controls label { margin-left: 8px; }
-  body.low-bg .game > .ui-obj[class*="bg-stg"] * {
-    display: none !important;
-  }
-  body.low-bg .screen.title,
-  body.low-bg .screen.select {
-    background-image: none !important;
-    background: linear-gradient(180deg, #3b1214 0%, #24110b 100%) !important;
-  }
-  body.low-bg #bg_score {
-    content: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='1' height='1'><rect fill='%232e1110' width='1' height='1'/></svg>") !important;
-    background: linear-gradient(180deg, #3b1214 0%, #24110b 100%) !important;
-  }
-  body.low-bg .bg-stg1 { background: linear-gradient(180deg, #040a14 0%, #0b2239 100%) !important; }
-  body.low-bg .bg-stg2 { background: linear-gradient(180deg, #0b3b60 0%, #1d70b8 100%) !important; }
-  body.low-bg .bg-stg3 { background: linear-gradient(180deg, #4a151b 0%, #1e4620 100%) !important; }
-  body.low-bg .bg-stg4 { background: linear-gradient(180deg, #2b1a10 0%, #4e3222 100%) !important; }
-  body.low-bg .bg-stg5 { background: linear-gradient(180deg, #42181d 0%, #3a3a40 100%) !important; }
-  body.low-bg .bg-stg6 { background: linear-gradient(180deg, #16161a 0%, #2c2c34 100%) !important; }
+.menu-diff-extra {
+  background-image: url("res/select05.png") !important;
+  background-repeat: no-repeat !important;
+  width: 256px;
+  height: 64px;
+}
 </style>
 <body>
 <div id="m-controls">
   <div>
-    <label><input type="checkbox" id="lowBg" onchange="toggleLowBg(this.checked)">Low Background</label>
     <label><input type="checkbox" id="muteAudio" onchange="toggleAudio(this.checked)">Mute Audio</label>
     <label><input type="checkbox" id="lowFps1" onchange="updateFpsScale()">Low FPS</label>
     <label><input type="checkbox" id="lowFps2" onchange="updateFpsScale()">Low FPS 2</label>
@@ -200,11 +187,12 @@
           if (code === 90 || code === 13) {
             var r = activeForm.querySelector('input[type="radio"]:checked') || activeForm.querySelector('input[type="radio"]:not(:disabled)');
             if (r && !r.disabled) {
-              r.checked = true;
-              r.click();
               if (window.RES && RES.se_ok00) RES.se_ok00.replay();
-              if (r.value && GAME.state !== GAME.states.RUNNING) {
+              if (r.value) {
                 eval(r.value);
+              } else {
+                r.checked = true;
+                r.click();
               }
             }
           } else if (code === 37 || code === 38 || code === 39 || code === 40) {
