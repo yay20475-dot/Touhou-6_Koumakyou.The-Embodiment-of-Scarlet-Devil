@@ -207,10 +207,6 @@
                 eval(r.value);
               }
             }
-          } else {
-                activeForm.dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
-              }
-            }
           } else if (code === 37 || code === 38 || code === 39 || code === 40) {
             var ls = Array.prototype.filter.call(activeForm.querySelectorAll('input[type="radio"]'), function(v) { return !v.disabled; });
             if (ls.length > 0) {
