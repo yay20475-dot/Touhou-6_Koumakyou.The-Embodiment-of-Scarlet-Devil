@@ -9,7 +9,7 @@
 </head>
 <style>
 .main {
-  margin-top: 110px !important;
+  margin-top: 90px !important;
 }
   #m-controls {
     position: fixed; top: 10px; right: 16px; z-index: 1001;
@@ -375,25 +375,37 @@
 
   joyZone.addEventListener('pointerdown', function(e) {
     e.stopPropagation();
+    if (joyActiveId !== null && joyActiveId !== e.pointerId) {
+      resetJoystick();
+    }
     joyActiveId = e.pointerId;
-    joyZone.setPointerCapture(e.pointerId);
+    if (joyZone.setPointerCapture) {
+      try { joyZone.setPointerCapture(e.pointerId); } catch (err) {}
+    }
     handleJoystickMove(e.clientX, e.clientY);
   });
 
-  joyZone.addEventListener('pointermove', function(e) {
+  window.addEventListener('pointermove', function(e) {
     if (e.pointerId === joyActiveId) {
       handleJoystickMove(e.clientX, e.clientY);
     }
   });
 
   function endJoystick(e) {
-    if (e.pointerId === joyActiveId) {
+    if (joyActiveId !== null && (!e || e.pointerId === joyActiveId)) {
       resetJoystick();
     }
   }
 
-  joyZone.addEventListener('pointerup', endJoystick);
-  joyZone.addEventListener('pointercancel', endJoystick);
+  window.addEventListener('pointerup', endJoystick);
+  window.addEventListener('pointercancel', endJoystick);
+  joyZone.addEventListener('lostpointercapture', function() {
+    resetJoystick();
+  });
+  window.addEventListener('blur', resetJoystick);
+  document.addEventListener('visibilitychange', function() {
+    if (document.hidden) resetJoystick();
+  });
   document.addEventListener('fullscreenchange', updateToggleVisibility);
   document.addEventListener('webkitfullscreenchange', updateToggleVisibility);
 
