@@ -11,6 +11,14 @@
 .main {
   margin-top: 60px !important;
 }
+form.select-char .menu-line img {
+  display: inline-block !important;
+  opacity: 1 !important;
+  visibility: visible !important;
+}
+form.select-char .menu-line img:nth-child(2) {
+  display: none !important;
+}
   #m-controls {
     position: fixed; top: 10px; right: 16px; z-index: 1001;
     background: transparent; color: #fff; padding: 10px 14px;
@@ -183,16 +191,17 @@
           activeForm = document.querySelector('form.menu-pause');
         }
 
+        var currentStateBeforeClick = GAME.state;
         if (activeForm) {
           if (code === 90 || code === 13) {
             var r = activeForm.querySelector('input[type="radio"]:checked') || activeForm.querySelector('input[type="radio"]:not(:disabled)');
             if (r && !r.disabled) {
               if (window.RES && RES.se_ok00) RES.se_ok00.replay();
-              if (r.value) {
+              r.checked = true;
+              r.dispatchEvent(new Event('change', { bubbles: true }));
+              r.click();
+              if (r.value && GAME.state === currentStateBeforeClick) {
                 eval(r.value);
-              } else {
-                r.checked = true;
-                r.click();
               }
             }
           } else if (code === 37 || code === 38 || code === 39 || code === 40) {
@@ -1781,15 +1790,15 @@
 			onescape="changeGameState('SELECT_DIFF')">
 			<div class="select-title"></div>
 			<div class="menu-line absolute">
-				<input type="radio" value="changeGameState('SELECT_BOMB')" />
-				<label class="menu menu-char-reimu">
+				<input type="radio" name="char" value="changeGameState('SELECT_BOMB')" />
+				<label class="menu menu-char-reimu" onclick="this.previousElementSibling.click()">
 					<img src="res/slpl00a.png" />
 					<img src="res/slpl00b.png" />
 				</label>
 			</div>
 			<div class="menu-line absolute">
-				<input type="radio" />
-				<label class="menu menu-char-marisa">
+				<input type="radio" name="char" value="changeGameState('SELECT_BOMB')" />
+				<label class="menu menu-char-marisa" onclick="this.previousElementSibling.click()">
 					<img src="res/slpl01a.png" />
 					<img src="res/slpl01b.png" />
 				</label>
@@ -1800,12 +1809,12 @@
 			onescape="changeGameState('SELECT_CHAR')">
 			<div class="select-title"></div>
 			<div class="menu-line">
-				<input type="radio" value="window.isExtraStart ? resetAndStart(newStageEx()) : (isPracticeMode() ? changeGameState('SELECT_STAGE') : resetAndStart())" />
-				<label class="menu menu-bomb-a"></label>
+				<input type="radio" name="bomb" value="window.isExtraStart ? resetAndStart(newStageEx()) : (isPracticeMode() ? changeGameState('SELECT_STAGE') : resetAndStart())" />
+				<label class="menu menu-bomb-a" onclick="this.previousElementSibling.click()"></label>
 			</div>
 			<div class="menu-line">
-				<input type="radio" />
-				<label class="menu menu-bomb-b"></label>
+				<input type="radio" name="bomb" value="window.isExtraStart ? resetAndStart(newStageEx()) : (isPracticeMode() ? changeGameState('SELECT_STAGE') : resetAndStart())" />
+				<label class="menu menu-bomb-b" onclick="this.previousElementSibling.click()"></label>
 			</div>
 		</form>
 		<form class="select-stage absolute ui" eval-radios
@@ -1974,6 +1983,16 @@
   var origChangeGameState = window.changeGameState;
   window.changeGameState = function(state) {
     if (typeof origChangeGameState === 'function') origChangeGameState(state);
+    if (state === 'SELECT_BOMB') {
+      setTimeout(function() {
+        var firstBomb = document.querySelector('form.select-bomb input[type="radio"]');
+        if (firstBomb) {
+          firstBomb.checked = true;
+          firstBomb.focus();
+          if (typeof checkRadio === 'function') checkRadio(firstBomb);
+        }
+      }, 0);
+    }
     if (state === 'SELECT_DIFF') {
       setTimeout(function() {
         var diffLines = document.querySelectorAll('form.select-diff .menu-line');
