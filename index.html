@@ -159,8 +159,21 @@
   function fireGameKey(type, code) {
     if (type === 'keyup' && window.GAME && GAME.state !== GAME.states.RUNNING) {
       if (code === 90 || code === 13) {
-        var r = document.querySelector('form[eval-radios] input[type="radio"]:checked');
-        if (r && r.scrollHeight && r.form) { r.form.submit(); return; }
+        var forms = document.querySelectorAll('form[eval-radios]');
+        for (var i = 0; i < forms.length; i++) {
+          if (forms[i].scrollHeight > 0) {
+            var r = forms[i].querySelector('input[type="radio"]:checked');
+            if (r && !r.disabled) {
+              if (window.RES && RES.se_ok00) RES.se_ok00.replay();
+              if (r.value) {
+                eval(r.value);
+              } else {
+                forms[i].dispatchEvent(new Event('submit', { bubbles: true, cancelable: true }));
+              }
+              return;
+            }
+          }
+        }
       } else if (code === 38 || code === 40) {
         var ls = Array.prototype.filter.call(document.querySelectorAll('form[eval-radios] input[type="radio"]'), function(v) { return v.scrollHeight && !v.disabled; });
         var idx = ls.findIndex(function(v) { return v.checked; });
