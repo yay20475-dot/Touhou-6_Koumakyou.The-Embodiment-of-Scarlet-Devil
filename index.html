@@ -8,6 +8,9 @@
 	<link rel="stylesheet" href="index.css" type="text/css" />
 </head>
 <style>
+.main {
+  margin-top: 30px !important;
+}
   #m-controls {
     position: fixed; top: 10px; right: 16px; z-index: 1001;
     background: rgba(0,0,0,0.65); color: #fff; padding: 10px 14px;
@@ -291,7 +294,19 @@
   }
 
   window.addEventListener('keydown', function(e) {
-    var code = e.keyCode || e.which;
+  function forceClearMoveKeys() {
+    var codes =;
+    for (var i = 0; i < codes.length; i++) {
+      var c = codes[i];
+      if (typeof joyKeys !== 'undefined') joyKeys[c] = false;
+      if (window.GAME && GAME.keyste) GAME.keyste[c] = 0;
+      if (typeof fireGameKey === 'function') fireGameKey('keyup', c);
+    }
+    var btns = document.querySelectorAll('#dpadControls input[type="button"]');
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].style.background = '#222';
+    }
+  }
     if (!gameStarted && (code === 90 || code === 32)) {
       zPressCount++;
       if (zPressCount >= 2) {
@@ -435,19 +450,6 @@
       }
     });
   });
-  function forceClearMoveKeys() {
-    var codes =;
-    for (var i = 0; i < codes.length; i++) {
-      var c = codes[i];
-      if (typeof joyKeys !== 'undefined') joyKeys[c] = false;
-      if (window.GAME && GAME.keyste) GAME.keyste[c] = 0;
-      if (typeof fireGameKey === 'function') fireGameKey('keyup', c);
-    }
-    var btns = document.querySelectorAll('#dpadControls input[type="button"]');
-    for (var j = 0; j < btns.length; j++) {
-      btns[j].style.background = '#222';
-    }
-  }
   document.getElementById('softkbd').addEventListener('touchstart', function(e) {
     e.preventDefault();
   }, { passive: false });
