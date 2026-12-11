@@ -67,6 +67,17 @@
   body.low-bg .bg-stg4 { background: linear-gradient(180deg, #2b1a10 0%, #4e3222 100%) !important; }
   body.low-bg .bg-stg5 { background: linear-gradient(180deg, #42181d 0%, #3a3a40 100%) !important; }
   body.low-bg .bg-stg6 { background: linear-gradient(180deg, #16161a 0%, #2c2c34 100%) !important; }
+  .main {
+    width: 640px !important;
+    height: 480px !important;
+    margin: 95px auto 0 auto !important;
+    position: relative !important;
+    overflow: hidden !important;
+  }
+  .screen {
+    width: 640px !important;
+    height: 480px !important;
+  }
 </style>
 <body>
 <div id="m-controls">
@@ -408,7 +419,36 @@
   });
   document.addEventListener('fullscreenchange', updateToggleVisibility);
   document.addEventListener('webkitfullscreenchange', updateToggleVisibility);
+  var activePointers = {};
 
+  document.addEventListener('pointerdown', function(e) {
+    if (e.target && e.target.matches && e.target.matches('#softkbd input[type="button"]')) {
+      activePointers[e.pointerId] = e.target;
+    }
+  }, true);
+
+  function releasePointerBtn(e) {
+    var btn = activePointers[e.pointerId];
+    if (btn) {
+      delete activePointers[e.pointerId];
+      btn.dispatchEvent(new PointerEvent('pointerup', { pointerId: e.pointerId }));
+    }
+  }
+
+  window.addEventListener('pointerup', releasePointerBtn, true);
+  window.addEventListener('pointercancel', releasePointerBtn, true);
+  window.addEventListener('blur', function() {
+    for (var id in activePointers) {
+      activePointers[id].dispatchEvent(new PointerEvent('pointerup', { pointerId: Number(id) }));
+    }
+    activePointers = {};
+    [37, 38, 39, 40].forEach(function(code) {
+      if (typeof fireGameKey === 'function') fireGameKey('keyup', code);
+      if (typeof __triggerEvent === 'function' && document.getElementById('canvas')) {
+        __triggerEvent(document.getElementById('canvas'), 'keyup', code);
+      }
+    });
+  });
   document.getElementById('softkbd').addEventListener('touchstart', function(e) {
     e.preventDefault();
   }, { passive: false });
