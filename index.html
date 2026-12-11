@@ -1789,15 +1789,15 @@ form.select-char .menu-line img:nth-child(2) {
 			onescape="changeGameState('SELECT_DIFF')">
 			<div class="select-title"></div>
 			<div class="menu-line absolute">
-				<input type="radio" name="char" value="changeGameState('SELECT_BOMB')" />
-				<label class="menu menu-char-reimu" onclick="this.previousElementSibling.click()">
+				<input type="radio" value="changeGameState('SELECT_BOMB')" />
+				<label class="menu menu-char-reimu">
 					<img src="res/slpl00a.png" />
 					<img src="res/slpl00b.png" />
 				</label>
 			</div>
 			<div class="menu-line absolute">
-				<input type="radio" name="char" value="changeGameState('SELECT_BOMB')" />
-				<label class="menu menu-char-marisa" onclick="this.previousElementSibling.click()">
+				<input type="radio" />
+				<label class="menu menu-char-marisa">
 					<img src="res/slpl01a.png" />
 					<img src="res/slpl01b.png" />
 				</label>
@@ -1808,12 +1808,12 @@ form.select-char .menu-line img:nth-child(2) {
 			onescape="changeGameState('SELECT_CHAR')">
 			<div class="select-title"></div>
 			<div class="menu-line">
-				<input type="radio" name="bomb" value="window.isExtraStart ? resetAndStart(newStageEx()) : (isPracticeMode() ? changeGameState('SELECT_STAGE') : resetAndStart())" />
-				<label class="menu menu-bomb-a" onclick="this.previousElementSibling.click()"></label>
+				<input type="radio" value="isPracticeMode() ? changeGameState('SELECT_STAGE') : resetAndStart()" />
+				<label class="menu menu-bomb-a"></label>
 			</div>
 			<div class="menu-line">
-				<input type="radio" name="bomb" value="window.isExtraStart ? resetAndStart(newStageEx()) : (isPracticeMode() ? changeGameState('SELECT_STAGE') : resetAndStart())" />
-				<label class="menu menu-bomb-b" onclick="this.previousElementSibling.click()"></label>
+				<input type="radio" />
+				<label class="menu menu-bomb-b"></label>
 			</div>
 		</form>
 		<form class="select-stage absolute ui" eval-radios
@@ -1979,56 +1979,6 @@ form.select-char .menu-line img:nth-child(2) {
       }
     }
   }, 200);
-  var origChangeGameState = window.changeGameState;
-  window.changeGameState = function(state) {
-    if (typeof origChangeGameState === 'function') origChangeGameState(state);
-    if (state === 'SELECT_BOMB') {
-      setTimeout(function() {
-        var firstBomb = document.querySelector('form.select-bomb input[type="radio"]');
-        if (firstBomb) {
-          firstBomb.checked = true;
-          firstBomb.focus();
-          if (typeof checkRadio === 'function') checkRadio(firstBomb);
-        }
-      }, 0);
-    }
-    if (state === 'SELECT_DIFF') {
-      setTimeout(function() {
-        var diffLines = document.querySelectorAll('form.select-diff .menu-line');
-        var firstVisibleRadio = null;
-        for (var i = 0; i < diffLines.length; i++) {
-          var isExtraLine = diffLines[i].classList.contains('extra-only');
-          var show = window.isExtraStart ? isExtraLine : !isExtraLine;
-          diffLines[i].style.display = show ? 'block' : 'none';
-          var r = diffLines[i].querySelector('input[type="radio"]');
-          if (r) {
-            r.disabled = !show;
-            if (show && !firstVisibleRadio) firstVisibleRadio = r;
-          }
-        }
-        if (firstVisibleRadio) {
-          firstVisibleRadio.checked = true;
-          firstVisibleRadio.focus();
-          if (typeof checkRadio === 'function') checkRadio(firstVisibleRadio);
-        }
-      }, 0);
-    }
-  };
-  window.addEventListener('keydown', function(e) {
-    var code = e.keyCode || e.which;
-    if (window.GAME && GAME.state === GAME.states.SELECT_BOMB && (code === 90 || code === 13)) {
-      e.preventDefault();
-      e.stopImmediatePropagation();
-      try { if (window.RES && RES.se_ok00) RES.se_ok00.replay(); } catch (err) {}
-      if (window.isExtraStart) {
-        resetAndStart(newStageEx());
-      } else if (typeof isPracticeMode === 'function' && isPracticeMode()) {
-        changeGameState('SELECT_STAGE');
-      } else {
-        resetAndStart();
-      }
-    }
-  }, true);
 </script>
 </body>
 </html>
