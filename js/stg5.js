@@ -336,16 +336,25 @@ function sakuyaSC1A(from) {
 }
 function sakuyaSC1(from, freeze, release) {
 	STORY.timeout(function(d, n) {
+		if (!from || from.is_dying || from.removed) return;
 		SPRITE.eachObj(function(i, v) {
 			v.disabled = true;
 		}, 'Dannmaku')
 		SPRITE.eachObj(function(i, v) {
-			if (!v.is_creating && !this.is_dying)
+			if (!v.is_creating && !v.is_dying)
 				v.disabled = true;
 		}, 'Player')
+		var unfreezeCheck = setInterval(function() {
+			if (!from || from.is_dying || from.removed || (window.GAME && GAME.state !== GAME.states.RUNNING)) {
+				clearInterval(unfreezeCheck);
+				SPRITE.eachObj(function(i, v) { v.disabled = false; }, 'Dannmaku');
+				SPRITE.eachObj(function(i, v) { v.disabled = false; }, 'Player');
+			}
+		}, 100);
 		var to = UTIL.getOneAlive('Player') ||
 			{ data:UTIL.getGamePosXY(0.5, 0.9) };
 		STORY.timeout(function(d, n) {
+			if (!from || from.is_dying || from.removed) return;
 			var r = sqrt_sum(from.data.x - to.data.x, from.data.y - to.data.y);
 			range(0.5001, -0.5, 1/8, function(f) {
 				var fact = n*0.07+0.1,
@@ -434,20 +443,34 @@ function sakuyaFire4(from, color) {
 		RES.se_tan00.replay();
 	}, 100, null, 8)
 }
-function sakuyaSC3A(from) {
-	var to = UTIL.getPlayerPos();
-	STORY.timeout(function(d, n) {
-		array(3, function(i) {
-			i = 3 - i;
-			range(1, 0, 1/15, function(f) {
-				newDannmaku(from, to, 0, f*PI2+n*0.06, 0.1+i*0.02, 0, {
-					color: 'b',
-					tama: 'Knife',
-				})
-			})
-		})
-		RES.se_tan00.replay();
-	}, 100, null, 8)
+function sakuyaSC3C(from) {
+	if (!from || from.is_dying || from.removed) return;
+	SPRITE.eachObj(function(i, v) {
+		v.disabled = true;
+		if (v.data.tama == 'Knife' && random(1) > 0.3) STORY.timeout(function() {
+			UTIL.addFrameAnim(v, RES.frames.Knife[5]);
+			rotate_object_speed(v.data, random(-2, 2));
+		}, random(500, 1500));
+	}, 'Dannmaku')
+	SPRITE.eachObj(function(i, v) {
+		v.disabled = true;
+	}, 'Player')
+	var unfreezeCheck = setInterval(function() {
+		if (!from || from.is_dying || from.removed || (window.GAME && GAME.state !== GAME.states.RUNNING)) {
+			clearInterval(unfreezeCheck);
+			SPRITE.eachObj(function(i, v) { v.disabled = false; }, 'Dannmaku');
+			SPRITE.eachObj(function(i, v) { v.disabled = false; }, 'Player');
+		}
+	}, 100);
+	STORY.timeout(function() {
+		clearInterval(unfreezeCheck);
+		SPRITE.eachObj(function(i, v) {
+			v.disabled = false;
+		}, 'Dannmaku')
+		SPRITE.eachObj(function(i, v) {
+			v.disabled = false;
+		}, 'Player')
+	}, 2000)
 }
 function sakuyaSC3B(from) {
 	var to = UTIL.getPlayerPos();
@@ -488,12 +511,7 @@ function sakuyaSC3C(from) {
 
 function newStage5(difficulty, next) {
 	var stage = {};
-	var baseHook = newStgHook();
-	stage.hook = function(sec) {
-		SPRITE.eachObj(function(i, v) { v.disabled = false; }, 'Player');
-		SPRITE.eachObj(function(i, v) { v.disabled = false; }, 'Dannmaku');
-		if (baseHook) baseHook.apply(this, arguments);
-	};
+	stage.hook = newStgHook();
 	stage.init = newStgSecInit('sec0', {
 		bgelem: $('.bg-stg5'),
 		bganim: newStg5BgAnim,
