@@ -180,13 +180,18 @@
         }
       }
     }
-    var ev = new Event(type, { bubbles: true });
-    ev.which = code;
-    ev.keyCode = code;
-    ev.shiftKey = (code === 16 && type === 'keydown') || autoState[16] || manualPressed[16];
-    ev.ctrlKey = (code === 17 && type === 'keydown');
-    var target = (document.activeElement && document.activeElement.tagName === 'INPUT') ? document.activeElement : document;
-    target.dispatchEvent(ev);
+    var ev = new KeyboardEvent(type, {
+      keyCode: code,
+      which: code,
+      bubbles: true,
+      cancelable: true,
+      shiftKey: (code === 16 && type === 'keydown') || autoState[16] || manualPressed[16],
+      ctrlKey: (code === 17 && type === 'keydown')
+    });
+    Object.defineProperty(ev, 'keyCode', { get: function() { return code; } });
+    Object.defineProperty(ev, 'which', { get: function() { return code; } });
+    document.dispatchEvent(ev);
+    window.dispatchEvent(ev);
     if (window.GAME && GAME.keyste) {
       GAME.keyste[code] = (type === 'keydown') ? 1 : 0;
       if (code === 16) GAME.keyste.shiftKey = (type === 'keydown');
@@ -375,88 +380,26 @@
 
   joyZone.addEventListener('pointerdown', function(e) {
     e.stopPropagation();
-    if (joyActiveId !== null && joyActiveId !== e.pointerId) {
-      resetJoystick();
-    }
     joyActiveId = e.pointerId;
-    if (joyZone.setPointerCapture) {
-      try { joyZone.setPointerCapture(e.pointerId); } catch (err) {}
-    }
+    joyZone.setPointerCapture(e.pointerId);
     handleJoystickMove(e.clientX, e.clientY);
   });
 
-  window.addEventListener('pointermove', function(e) {
+  joyZone.addEventListener('pointermove', function(e) {
     if (e.pointerId === joyActiveId) {
       handleJoystickMove(e.clientX, e.clientY);
     }
   });
 
   function endJoystick(e) {
-    if (joyActiveId !== null && (!e || e.pointerId === joyActiveId)) {
+    if (e.pointerId === joyActiveId) {
       resetJoystick();
     }
   }
 
-  window.addEventListener('pointerup', endJoystick);
-  window.addEventListener('pointercancel', endJoystick);
-  joyZone.addEventListener('lostpointercapture', function() {
-    resetJoystick();
-  });
-  window.addEventListener('blur', resetJoystick);
-  document.addEventListener('visibilitychange', function() {
-    if (document.hidden) resetJoystick();
-  });
-  document.addEventListener('fullscreenchange', updateToggleVisibility);
-  document.addEventListener('webkitfullscreenchange', updateToggleVisibility);
-  var activePointers = {};
-
-  document.addEventListener('pointerdown', function(e) {
-    if (e.target && e.target.matches && e.target.matches('#softkbd input[type="button"]')) {
-      activePointers[e.pointerId] = e.target;
-    }
-  }, true);
-
-  function releasePointerBtn(e) {
-    var btn = activePointers[e.pointerId];
-    if (btn) {
-      delete activePointers[e.pointerId];
-      btn.dispatchEvent(new PointerEvent('pointerup', { pointerId: e.pointerId }));
-    }
-  }
-
-  window.addEventListener('pointerup', releasePointerBtn, true);
-  window.addEventListener('pointercancel', releasePointerBtn, true);
-  window.addEventListener('blur', function() {
-    for (var id in activePointers) {
-      activePointers[id].dispatchEvent(new PointerEvent('pointerup', { pointerId: Number(id) }));
-    }
-    activePointers = {};
-    [37, 38, 39, 40].forEach(function(code) {
-      if (typeof fireGameKey === 'function') fireGameKey('keyup', code);
-      if (typeof __triggerEvent === 'function' && document.getElementById('canvas')) {
-        __triggerEvent(document.getElementById('canvas'), 'keyup', code);
-      }
-    });
-  });
-  function forceClearMoveKeys() {
-    var codes =;
-    for (var i = 0; i < codes.length; i++) {
-      var c = codes[i];
-      if (typeof joyKeys !== 'undefined') joyKeys[c] = false;
-      if (window.GAME && GAME.keyste) GAME.keyste[c] = 0;
-      if (typeof fireGameKey === 'function') fireGameKey('keyup', c);
-    }
-    var btns = document.querySelectorAll('#dpadControls input[type="button"]');
-    for (var j = 0; j < btns.length; j++) {
-      btns[j].style.background = '#222';
-    }
-  }
-  document.getElementById('softkbd').addEventListener('touchstart', function(e) {
-    e.preventDefault();
-  }, { passive: false });
-  document.getElementById('softkbd').addEventListener('touchmove', function(e) {
-    e.preventDefault();
-  }, { passive: false });
+  joyZone.addEventListener('pointerup', endJoystick);
+  joyZone.addEventListener('pointercancel', endJoystick);
+  joyZone.addEventListener('lostpointercapture', resetJoystick);
 </script>
 <div id="res" class="hidden">
 	<img id="title01s" src="res/title01s.png" />
