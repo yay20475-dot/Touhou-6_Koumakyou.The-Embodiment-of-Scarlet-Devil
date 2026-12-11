@@ -162,7 +162,16 @@
       if (type === 'keyup') {
         var activeForm = null;
         if (GAME.state === GAME.states.TITLE) {
-          activeForm = document.querySelector('.screen.title form[ui-show*="TITLE"]');
+          if (code === 90 || code === 13) {
+            if (!window.titleZCount) window.titleZCount = 0;
+            window.titleZCount++;
+            if (window.titleZCount >= 2) {
+              window.titleZCount = 0;
+              if (window.RES && RES.se_ok00) RES.se_ok00.replay();
+              changeGameState('MENU');
+            }
+          }
+          return;
         } else if (GAME.state === GAME.states.MENU) {
           activeForm = document.querySelector('form.menu-title');
         } else if (GAME.state === GAME.states.SELECT_DIFF) {
@@ -1879,7 +1888,6 @@
 <script src="js/stg6.js"></script>
 <script src="js/index.js"></script>
 <script>
-  var th6Restored = false;
   document.addEventListener('touchstart', function unlockAudio() {
     var audios = document.querySelectorAll('audio');
     for (var i = 0; i < audios.length; i++) {
@@ -1908,49 +1916,6 @@
       localStorage.setItem('th6_max_point', STATICS.max_point);
     } else if (savedMax > STATICS.max_point) {
       STATICS.max_point = savedMax;
-    }
-
-    if (GAME.state === GAME.states.RUNNING) {
-      if (!th6Restored) {
-        th6Restored = true;
-        var raw = localStorage.getItem('th6_autosave');
-        if (raw) {
-          var d = JSON.parse(raw);
-          var fn = window['newStage' + d.stg];
-          if (d.stg > 1 && typeof resetAndStart === 'function' && typeof fn === 'function') {
-            resetAndStart(fn());
-          }
-          setTimeout(function() {
-            Object.assign(STATICS, {
-              point: d.point || 0,
-              player: d.player,
-              bomb: d.bomb,
-              power: d.power,
-              graze: d.graze,
-              dot: d.dot
-            });
-          }, 150);
-          return;
-        }
-      }
-
-      var stg = 1;
-      if (GAME.stage && GAME.stage.title) {
-        var m = GAME.stage.title.match(/stg(\d)/);
-        if (m) stg = Number(m[1]);
-      }
-      localStorage.setItem('th6_autosave', JSON.stringify({
-        stg: stg,
-        point: STATICS.point,
-        player: STATICS.player,
-        bomb: STATICS.bomb,
-        power: STATICS.power,
-        graze: STATICS.graze,
-        dot: STATICS.dot
-      }));
-    } else if (GAME.state === GAME.states.OVER) {
-      localStorage.removeItem('th6_autosave');
-      th6Restored = false;
     }
   }, 200);
 </script>
