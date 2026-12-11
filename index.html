@@ -1902,6 +1902,31 @@
     }
   }, 3000);
 
+  var currentPracticeStage = 1;
+
+  function updatePracticeStageLabels() {
+    var labels = document.querySelectorAll('form.select-stage label.char-string');
+    for (var i = 0; i < labels.length; i++) {
+      var stg = i + 1;
+      var score = Number(localStorage.getItem('th6_prac_stg_' + stg) || 0);
+      var padded = ('000000000' + score).slice(-9);
+      var text = 'STAGE ' + stg + '  ' + padded;
+      if (labels[i].getAttribute('char-string') !== text) {
+        labels[i].setAttribute('char-string', text);
+        if (typeof evalCharString === 'function') {
+          evalCharString(labels[i]);
+        } else {
+          labels[i].innerHTML = '';
+          for (var j = 0; j < text.length; j++) {
+            var span = document.createElement('span');
+            span.className = 'char char-' + text[j];
+            labels[i].appendChild(span);
+          }
+        }
+      }
+    }
+  }
+
   setInterval(function() {
     if (!window.GAME) return;
 
@@ -1909,13 +1934,25 @@
       changeGameState('TITLE');
     }
 
+    if (GAME.state === GAME.states.SELECT_STAGE) {
+      updatePracticeStageLabels();
+    }
+
     if (!window.STATICS) return;
 
-    var savedMax = Number(localStorage.getItem('th6_max_point') || 0);
-    if (STATICS.max_point > savedMax) {
-      localStorage.setItem('th6_max_point', STATICS.max_point);
-    } else if (savedMax > STATICS.max_point) {
-      STATICS.max_point = savedMax;
+    if (GAME.state === GAME.states.RUNNING && typeof isPracticeMode === 'function' && isPracticeMode()) {
+      if (GAME.stage && GAME.stage.title) {
+        var m = GAME.stage.title.match(/stg(\d)/);
+        if (m) currentPracticeStage = Number(m[1]);
+      }
+      var key = 'th6_prac_stg_' + currentPracticeStage;
+      var savedScore = Number(localStorage.getItem(key) || 0);
+      if (STATICS.point > savedScore) {
+        localStorage.setItem(key, STATICS.point);
+      }
+      if (STATICS.max_point < savedScore) {
+        STATICS.max_point = savedScore;
+      }
     }
   }, 200);
 </script>
