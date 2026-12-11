@@ -47,20 +47,41 @@
     border-radius: 50%; border: 3px solid #aaa; background: rgba(100, 100, 100, 0.7);
     pointer-events: none;
   }
+  #m-controls { font-size: 16px; }
+  #m-controls label { margin-left: 8px; }
+  body.low-bg .game > .ui-obj[class*="bg-stg"] * {
+    display: none !important;
+  }
+  body.low-bg .screen.title,
+  body.low-bg .screen.select {
+    background-image: none !important;
+    background: linear-gradient(180deg, #3b1214 0%, #24110b 100%) !important;
+  }
+  body.low-bg #bg_score {
+    content: url("data:image/svg+xml;utf8,<svg xmlns='http://w3.org' width='1' height='1'><rect fill='%232e1110' width='1' height='1'/></svg>") !important;
+    background: linear-gradient(180deg, #3b1214 0%, #24110b 100%) !important;
+  }
+  body.low-bg .bg-stg1 { background: linear-gradient(180deg, #040a14 0%, #0b2239 100%) !important; }
+  body.low-bg .bg-stg2 { background: linear-gradient(180deg, #0b3b60 0%, #1d70b8 100%) !important; }
+  body.low-bg .bg-stg3 { background: linear-gradient(180deg, #4a151b 0%, #1e4620 100%) !important; }
+  body.low-bg .bg-stg4 { background: linear-gradient(180deg, #2b1a10 0%, #4e3222 100%) !important; }
+  body.low-bg .bg-stg5 { background: linear-gradient(180deg, #42181d 0%, #3a3a40 100%) !important; }
+  body.low-bg .bg-stg6 { background: linear-gradient(180deg, #16161a 0%, #2c2c34 100%) !important; }
 </style>
 <body>
 <div id="m-controls">
   <div>
+    <label><input type="checkbox" id="lowBg" onchange="toggleLowBg(this.checked)">Low Background</label>
+    <label><input type="checkbox" id="muteAudio" onchange="toggleAudio(this.checked)">Mute Audio</label>
     <label><input type="checkbox" id="lowFps1" onchange="updateFpsScale()">Low FPS</label>
-    <label><input type="checkbox" id="lowFps2" onchange="updateFpsScale()">Low 2</label>
-    <label><input type="checkbox" id="lowFps3" onchange="updateFpsScale()">Low 3</label>
+    <label><input type="checkbox" id="lowFps2" onchange="updateFpsScale()">Low FPS 2</label>
+    <label><input type="checkbox" id="lowFps3" onchange="updateFpsScale()">Low FPS 3</label>
     <label><input type="checkbox" id="highFps" onchange="updateFpsScale()">High FPS</label>
   </div>
   <div style="margin-top:8px;">
     <label><input type="checkbox" id="autoShift" onchange="toggleAutoKey(16, this.checked)">Auto Shift</label>
     <label><input type="checkbox" id="autoZ" onchange="toggleAutoKey(90, this.checked)">Auto Z</label>
     <label id="wrapJoystick"><input type="checkbox" id="useJoystick" onchange="toggleCtrlMode(this.checked)">Joystick</label>
-
   </div>
 </div>
 
@@ -99,7 +120,39 @@
     else if (document.getElementById('highFps').checked) fpsScale = 1.5;
     else fpsScale = 1.0;
   }
+  function toggleLowBg(enabled) {
+    document.body.classList.toggle('low-bg', enabled);
+  }
 
+  var isAudioMuted = false;
+  var origAudioPlay = HTMLMediaElement.prototype.play;
+
+  HTMLMediaElement.prototype.play = function() {
+    if (isAudioMuted) {
+      this.muted = true;
+      return Promise.resolve();
+    }
+    return origAudioPlay.apply(this, arguments);
+  };
+
+  function toggleAudio(muted) {
+    isAudioMuted = muted;
+    var audios = document.querySelectorAll('audio');
+    for (var i = 0; i < audios.length; i++) {
+      audios[i].muted = muted;
+      if (muted) {
+        audios[i].pause();
+      }
+    }
+    if (window.RES) {
+      for (var k in RES) {
+        if (RES[k] && typeof RES[k].pause === 'function') {
+          RES[k].muted = muted;
+          if (muted) RES[k].pause();
+        }
+      }
+    }
+  }
   var autoState = { 16: false, 90: false }, manualPressed = { 16: false, 90: false };
   function fireGameKey(type, code) {
     if (type === 'keyup' && window.GAME && GAME.state !== GAME.states.RUNNING) {
