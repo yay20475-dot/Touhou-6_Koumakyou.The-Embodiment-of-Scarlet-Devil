@@ -158,18 +158,28 @@
 
   function fireGameKey(type, code) {
     if (type === 'keyup' && window.GAME && GAME.state !== GAME.states.RUNNING) {
-      var forms = document.querySelectorAll('form[eval-radios]');
       var activeForm = null;
-      for (var i = 0; i < forms.length; i++) {
-        if (forms[i].offsetParent !== null) {
-          activeForm = forms[i];
-          break;
-        }
+      if (GAME.state === GAME.states.TITLE) {
+        activeForm = document.querySelector('.screen.title form[ui-show*="TITLE"]');
+      } else if (GAME.state === GAME.states.MENU) {
+        activeForm = document.querySelector('form.menu-title');
+      } else if (GAME.state === GAME.states.SELECT_DIFF) {
+        activeForm = document.querySelector('form.select-diff');
+      } else if (GAME.state === GAME.states.SELECT_CHAR) {
+        activeForm = document.querySelector('form.select-char');
+      } else if (GAME.state === GAME.states.SELECT_BOMB) {
+        activeForm = document.querySelector('form.select-bomb');
+      } else if (GAME.state === GAME.states.SELECT_STAGE) {
+        activeForm = document.querySelector('form.select-stage');
+      } else if (GAME.state === GAME.states.PAUSE || GAME.state === GAME.states.OVER) {
+        activeForm = document.querySelector('form.menu-pause');
       }
+
       if (activeForm) {
         if (code === 90 || code === 13) {
-          var r = activeForm.querySelector('input[type="radio"]:checked');
+          var r = activeForm.querySelector('input[type="radio"]:checked') || activeForm.querySelector('input[type="radio"]:not(:disabled)');
           if (r && !r.disabled) {
+            r.checked = true;
             if (window.RES && RES.se_ok00) RES.se_ok00.replay();
             if (r.value) {
               eval(r.value);
@@ -180,13 +190,14 @@
           }
         } else if (code === 37 || code === 38 || code === 39 || code === 40) {
           var ls = Array.prototype.filter.call(activeForm.querySelectorAll('input[type="radio"]'), function(v) { return !v.disabled; });
-          if (ls.length > 1) {
+          if (ls.length > 0) {
             var idx = ls.findIndex(function(v) { return v.checked; });
             if (idx === -1) idx = 0;
             var step = (code === 39 || code === 40) ? 1 : (ls.length - 1);
             var next = ls[(idx + step) % ls.length];
             next.checked = true;
             next.focus();
+            if (typeof checkRadio === 'function') checkRadio(next);
             if (window.RES && RES.se_select00) RES.se_select00.replay();
             return;
           }
