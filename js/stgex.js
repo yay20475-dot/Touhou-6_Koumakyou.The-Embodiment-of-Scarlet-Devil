@@ -57,8 +57,6 @@ function newStageEx(difficulty, next) {
 	stage.init = newStgSecInit('bossStart', {
 		bgelem: $('.bg-stg6'),
 		bganim: newStg6BgAnim,
-		title: 'EXTRA STAGE',
-		text: RES.st_stgex_title,
 	});
 	newStgSecsFromList(stage, [
 		{
@@ -74,7 +72,6 @@ function newStageEx(difficulty, next) {
 			disable_fire: true,
 		},
 		{
-			scname: RES.st_stgex_sc0,
 			life: 1200,
 			duration: 60000,
 			bgm: RES.bgm_stg6b || RES.bgm_stg1b,
@@ -87,7 +84,6 @@ function newStageEx(difficulty, next) {
 			]),
 		},
 		{
-			scname: RES.st_stgex_sc1,
 			life: 1400,
 			duration: 60000,
 			pathnodes: ieach(range(15), function(i, j, d) {
