@@ -8,9 +8,6 @@
 	<link rel="stylesheet" href="index.css" type="text/css" />
 </head>
 <style>
-.main {
-  margin-top: 90px !important;
-}
   #m-controls {
     position: fixed; top: 10px; right: 16px; z-index: 1001;
     background: rgba(0,0,0,0.65); color: #fff; padding: 10px 14px;
@@ -67,17 +64,6 @@
   body.low-bg .bg-stg4 { background: linear-gradient(180deg, #2b1a10 0%, #4e3222 100%) !important; }
   body.low-bg .bg-stg5 { background: linear-gradient(180deg, #42181d 0%, #3a3a40 100%) !important; }
   body.low-bg .bg-stg6 { background: linear-gradient(180deg, #16161a 0%, #2c2c34 100%) !important; }
-  .main {
-    width: 640px !important;
-    height: 480px !important;
-    margin: 95px auto 0 auto !important;
-    position: relative !important;
-    overflow: hidden !important;
-  }
-  .screen {
-    width: 640px !important;
-    height: 480px !important;
-  }
 </style>
 <body>
 <div id="m-controls">
@@ -196,7 +182,7 @@
     ev.keyCode = code;
     ev.shiftKey = (code === 16 && type === 'keydown') || autoState[16] || manualPressed[16];
     ev.ctrlKey = (code === 17 && type === 'keydown');
-    var target = (document.activeElement && document.activeElement.tagName === 'INPUT') ? document.activeElement : window;
+    var target = (document.activeElement && document.activeElement.tagName === 'INPUT') ? document.activeElement : document;
     target.dispatchEvent(ev);
     if (window.GAME && GAME.keyste) {
       GAME.keyste[code] = (type === 'keydown') ? 1 : 0;
@@ -449,6 +435,19 @@
       }
     });
   });
+  function forceClearMoveKeys() {
+    var codes =;
+    for (var i = 0; i < codes.length; i++) {
+      var c = codes[i];
+      if (typeof joyKeys !== 'undefined') joyKeys[c] = false;
+      if (window.GAME && GAME.keyste) GAME.keyste[c] = 0;
+      if (typeof fireGameKey === 'function') fireGameKey('keyup', c);
+    }
+    var btns = document.querySelectorAll('#dpadControls input[type="button"]');
+    for (var j = 0; j < btns.length; j++) {
+      btns[j].style.background = '#222';
+    }
+  }
   document.getElementById('softkbd').addEventListener('touchstart', function(e) {
     e.preventDefault();
   }, { passive: false });
