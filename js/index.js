@@ -155,7 +155,7 @@ function resetAndStart(stage) {
 }
 
 function isPracticeMode() {
-	return !$('.menu-title input:checked + .menu-title-start')[0]
+	return !!$('.menu-title input:checked + .menu-title-practice-start')[0]
 }
 
 ieach($('form[eval-radios]'), function(i, e) {
