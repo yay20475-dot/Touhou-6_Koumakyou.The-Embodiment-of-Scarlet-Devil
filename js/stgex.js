@@ -1,7 +1,8 @@
 function flandrePattern1(from, interval) {
+	var currentState = STORY.state.s;
 	var rotAngle = 0;
 	STORY.timeout(function(d, n) {
-		if (from.is_dying) return true;
+		if (from.is_dying || STORY.state.s !== currentState) return true;
 		rotAngle += 1;
 		var count = 64;
 		array(2, function(layer) {
@@ -16,13 +17,14 @@ function flandrePattern1(from, interval) {
 			});
 		});
 		RES.se_tan00.replay();
-	}, interval || 660, null, Inf);
+	}, interval || 660, null, 1000);
 }
 
 function flandrePattern3(from) {
+	var currentState = STORY.state.s;
 	var spiralAngle = 0;
 	STORY.timeout(function(d, n) {
-		if (from.is_dying) return true;
+		if (from.is_dying || STORY.state.s !== currentState) return true;
 		spiralAngle += 0.24;
 		if (n % 26 < 17) {
 			array(4, function(layer) {
@@ -39,18 +41,18 @@ function flandrePattern3(from) {
 					newDannmaku(from, null, 0, spiralAngle + 0.12 + (row * 0.08), 0.12 + (row * 0.015), 0, {
 						color: 'r',
 						tama: 'TamaLarge',
-						no_frame: true,
 					});
 				});
 			}
 			if (n % 2 === 0) RES.se_tan00.replay();
 		}
-	}, 45, null, Inf);
+	}, 45, null, 2000);
 }
 
 function flandrePattern4(from) {
+	var currentState = STORY.state.s;
 	STORY.timeout(function(d, n) {
-		if (from.is_dying) return true;
+		if (from.is_dying || STORY.state.s !== currentState) return true;
 		var pos = {
 			data: {
 				x: from.data.x + random(-100, 100),
@@ -80,7 +82,7 @@ function flandrePattern4(from) {
 			};
 		});
 		RES.se_tan02.replay();
-	}, 660, null, Inf);
+	}, 660, null, 1000);
 }
 
 function newStageEx(difficulty, next) {
@@ -129,8 +131,8 @@ function newStageEx(difficulty, next) {
 			life: 1000,
 			duration: 99000,
 			pathnodes: [
-				{ v: 0.25 },
-				{ fx: 0.5, fy: 0.5 },
+				{ v: 0.2 },
+				{ t: NaN, fx: 0.5, fy: 0.5 },
 				{ fn: flandrePattern3 },
 			],
 		},
