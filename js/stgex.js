@@ -51,73 +51,6 @@ function flandrePattern1(from, interval) {
 function flandrePattern3(from) {
 	flandreBatOnBomb(from);
 	var currentState = STORY.state.s;
-	var spiralAngle = 0;
-	var frame = 0;
-
-	function fireRing(gapCenterAngle, dir) {
-		var count = 28;
-		var gapHalf = 0.35 * PI;
-		var ringBase = gapCenterAngle + (0.25 * dir);
-		range(1, 0, 1 / count, function(f) {
-			var angle = ringBase + f * PI2;
-			var diff = Math.atan2(Math.sin(angle - ringBase), Math.cos(angle - ringBase));
-			if (Math.abs(diff) > gapHalf) {
-				newDannmaku(from, null, 0, angle, 0.11, 0, {
-					color: 'r',
-					tama: 'TamaB',
-				});
-				newDannmaku(from, null, 0, angle, 0.145, 0, {
-					color: 'r',
-					tama: 'TamaB',
-				});
-				newDannmaku(from, null, 0, angle, 0.18, 0, {
-					color: 'r',
-					tama: 'TamaB',
-				});
-			}
-		});
-		RES.se_tan02.replay();
-	}
-
-	function step() {
-		if (from.is_dying || STORY.state.s !== currentState) return;
-		if (!window.GAME || GAME.state === GAME.states.RUNNING) {
-			var cycleIndex = Math.floor(frame / 360);
-			var cycleFrame = frame % 360;
-			var dir = (cycleIndex % 2 === 0) ? 1 : -1;
-
-			if (cycleFrame < 300) {
-				spiralAngle += 0.08 * dir;
-				if (cycleFrame % 2 === 0) {
-					var shotIdx = Math.floor(cycleFrame / 2);
-					var modIdx = shotIdx % 15;
-					if (modIdx === 14) {
-						fireRing(spiralAngle + 0.16 * dir, dir);
-					}
-					if (modIdx < 14) {
-						array(4, function(i) {
-							var offset = (i - 1.5) * 9;
-							var spawnAngle = spiralAngle + (offset >= 0 ? PI / 2 : -PI / 2);
-							newDannmaku(from, null, Math.abs(offset), spawnAngle, 0.16, spiralAngle - spawnAngle, {
-								r: 3,
-								color: 'y',
-								tama: 'LongA',
-							});
-						});
-						if (shotIdx % 2 === 0) RES.se_tan00.replay();
-					}
-				}
-			}
-			frame++;
-		}
-		requestAnimationFrame(step);
-	}
-	requestAnimationFrame(step);
-}
-
-function flandrePattern4(from) {
-	flandreBatOnBomb(from);
-	var currentState = STORY.state.s;
 	STORY.timeout(function(d, n) {
 		if (from.is_dying || STORY.state.s !== currentState) return true;
 		var pos = {
@@ -196,21 +129,12 @@ function newStageEx(difficulty, next) {
 		{
 			scname: RES.st_stgex_sc1,
 			duration: 99000,
-			pathnodes: [
-				{ v: 0.2 },
-				{ t: NaN, fx: 0.5, fy: 0.5 },
-				{ fn: flandrePattern3 },
-			],
-		},
-		{
-			scname: RES.st_stgex_sc2,
-			duration: 99000,
 			pathnodes: ieach(range(20), function(i, j, d) {
 				d.push({ t: 3500, fx: random(0.25, 0.75), fy: random(0.18, 0.3) });
 			}, [
 				{ v: 0.18 },
 				{ fx: 0.5, fy: 0.25 },
-				{ t: 200, fn: flandrePattern4 },
+				{ t: 200, fn: flandrePattern3 },
 			]),
 			next: 'bossKill',
 		},
