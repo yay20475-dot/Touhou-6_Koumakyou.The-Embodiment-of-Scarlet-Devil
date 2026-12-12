@@ -1998,61 +1998,60 @@ _t.BulletNeedle = [
       });
     }
 
-    var needleMult = 1.1;
-    var needleRate = 0;
+    var i = from.bullet_index = ((from.bullet_index || 0) + 1) % 6;
 
     if (level < 8) {
       newBulletOne(from, null, 0);
-      needleRate = 0;
     } else if (level < 16) {
       newBulletOne(from, null, 0);
-      needleRate = 1 / 6;
+      if (i == 0) {
+        spawnNeedle(oxL, oyL);
+        spawnNeedle(oxR, oyR);
+      }
     } else if (level < 32) {
       newBulletOne(from, null, 2);
       newBulletOne(from, null, -2);
-      needleRate = 1 / 6;
+      if (i == 0) {
+        spawnNeedle(oxL, oyL);
+        spawnNeedle(oxR, oyR);
+      }
     } else if (level < 48) {
       newBulletOne(from, null, 0);
       newBulletOne(from, null, 6);
       newBulletOne(from, null, -6);
-      needleRate = 1 / 6;
+      if (i == 0) {
+        spawnNeedle(oxL, oyL);
+        spawnNeedle(oxR, oyR);
+      }
     } else if (level < 80) {
       newBulletOne(from, null, 0);
       newBulletOne(from, null, 6);
       newBulletOne(from, null, -6);
-      needleRate = 2 / 6;
+      if (i == 0 || i == 3) {
+        spawnNeedle(oxL, oyL);
+        spawnNeedle(oxR, oyR);
+      }
     } else if (level < 100) {
       newBulletOne(from, null, 0);
       newBulletOne(from, null, 6);
       newBulletOne(from, null, -6);
-      needleRate = 3 / 6;
+      if (i == 0 || i == 2 || i == 4) {
+        spawnNeedle(oxL, oyL);
+        spawnNeedle(oxR, oyR);
+      }
     } else if (level < 128) {
       newBulletOne(from, null, 0);
       newBulletOne(from, null, 6);
       newBulletOne(from, null, -6);
-      needleRate = 6 / 6;
+      spawnNeedle(oxL, oyL);
+      spawnNeedle(oxR, oyR);
     } else {
       newBulletOne(from, null, 1);
       newBulletOne(from, null, -1);
       newBulletOne(from, null, 6);
       newBulletOne(from, null, -6);
-      needleRate = 6 / 6;
-    }
-
-    if (needleRate > 0) {
-      from.needle_acc = (from.needle_acc || 0) + needleRate * needleMult;
-      while (from.needle_acc >= 1) {
-        from.needle_acc -= 1;
-        if (level < 80) {
-          spawnNeedle(oxL, oyL);
-          spawnNeedle(oxR, oyR);
-        } else {
-          spawnNeedle(oxL - 6, oyL);
-          spawnNeedle(oxL + 6, oyL);
-          spawnNeedle(oxR - 6, oyR);
-          spawnNeedle(oxR + 6, oyR);
-        }
-      }
+      spawnNeedle(oxL, oyL);
+      spawnNeedle(oxR, oyR);
     }
   };
 
