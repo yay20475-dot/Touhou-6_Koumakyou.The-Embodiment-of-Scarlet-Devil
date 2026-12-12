@@ -190,16 +190,19 @@
               }
             }
           } else if (code === 37 || code === 38 || code === 39 || code === 40) {
-            if (window.lastArrowCode !== code) {
-              window.lastArrowCode = code;
-              window.arrowPressCount = 1;
-              return;
+            var useJoy = document.getElementById('useJoystick') && document.getElementById('useJoystick').checked;
+            if (!useJoy) {
+              if (window.lastArrowCode !== code) {
+                window.lastArrowCode = code;
+                window.arrowPressCount = 1;
+                return;
+              }
+              window.arrowPressCount = (window.arrowPressCount || 0) + 1;
+              if (window.arrowPressCount < 2) {
+                return;
+              }
+              window.arrowPressCount = 0;
             }
-            window.arrowPressCount = (window.arrowPressCount || 0) + 1;
-            if (window.arrowPressCount < 2) {
-              return;
-            }
-            window.arrowPressCount = 0;
 
             var ls = Array.prototype.filter.call(activeForm.querySelectorAll('input[type="radio"]'), function(v) { return !v.disabled; });
             if (ls.length > 0) {
