@@ -1925,7 +1925,7 @@ _t.BulletNeedle = [
   var startTime = 0;
   var spawnX = 192;
   var spawnY = 350;
-  var bombDuration = 1250;
+  var bombDuration = 2500;
 
   function getBombBounds(elapsed) {
     var w = fxCv.width;
@@ -1937,8 +1937,8 @@ _t.BulletNeedle = [
     var bRight = w;
 
     var expandT = Math.max(0, elapsed - 1.0);
-    var expandSpeed = 1280;
-    var holeSpeed = 960;
+    var expandSpeed = 800;
+    var holeSpeed = 600;
 
     var baseHalf = 42;
     var rHalfW = baseHalf + expandT * expandSpeed;
@@ -2064,7 +2064,7 @@ _t.BulletNeedle = [
     }
     if (window.RES) RES.st_bomb_sc = '梦符「封魔阵」';
 
-    bombDuration = player.conf.bomb_duration / 4;
+    bombDuration = player.conf.bomb_duration / 2;
     player.is_bomb = bombDuration;
     startTime = performance.now();
     bombActive = true;
@@ -2097,7 +2097,7 @@ _t.BulletNeedle = [
         }, 'Dannmaku');
         SPRITE.eachObj(function(i, enm) {
           if (!enm.is_dying && !enm.is_invinc && isInBombZone(enm.data.x, enm.data.y, enm.data.r || 20, b)) {
-            enm.data.damage += 9.6;
+            enm.data.damage += 4.8;
             if (enm.data.damage >= enm.data.life) STORY.on(STORY.events.ENEMY_KILL, enm);
           }
         }, 'Enemy');
