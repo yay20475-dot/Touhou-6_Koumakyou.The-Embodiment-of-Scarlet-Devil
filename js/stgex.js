@@ -24,27 +24,10 @@ function flandrePattern3(from) {
 	var currentState = STORY.state.s;
 	var spiralAngle = 0;
 	var ringAngle = 0;
+	var frame = 0;
 
-	STORY.timeout(function(d, n) {
-		if (from.is_dying || STORY.state.s !== currentState) return true;
-		spiralAngle += 0.35;
-		if (n % 48 < 35) {
-			array(4, function(layer) {
-				var angleOffset = (layer - 1.5) * 0.045;
-				var speed = 0.15 + (layer * 0.012);
-				newDannmaku(from, null, 0, spiralAngle + angleOffset, speed, 0, {
-					r: 3,
-					color: (layer === 0 || layer === 3) ? 'y' : 'r',
-					tama: 'LongA',
-				});
-			});
-			if (n % 4 === 0) RES.se_tan00.replay();
-		}
-	}, 16, null, 6000);
-
-	STORY.timeout(function(d, n) {
-		if (from.is_dying || STORY.state.s !== currentState) return true;
-		ringAngle += 0.45;
+	function fireRing() {
+		ringAngle += 0.5;
 		var count = 20;
 		range(1, 0, 1 / count, function(f) {
 			if (f > 0.22) {
@@ -64,7 +47,34 @@ function flandrePattern3(from) {
 			}
 		});
 		RES.se_tan02.replay();
-	}, 750, null, 1000);
+	}
+
+	fireRing();
+
+	function step() {
+		if (from.is_dying || STORY.state.s !== currentState) return;
+		if (!window.GAME || GAME.state === GAME.states.RUNNING) {
+			spiralAngle += 1;
+			if (frame % 48 < 36) {
+				array(4, function(layer) {
+					var angleOffset = (layer - 1.5) * 0.045;
+					var speed = 0.15 + (layer * 0.012);
+					newDannmaku(from, null, 0, spiralAngle + angleOffset, speed, 0, {
+						r: 3,
+						color: (layer === 0 || layer === 3) ? 'y' : 'r',
+						tama: 'LongA',
+					});
+				});
+				if (frame % 4 === 0) RES.se_tan00.replay();
+			}
+			if (frame > 0 && frame % 48 === 0) {
+				fireRing();
+			}
+			frame++;
+		}
+		requestAnimationFrame(step);
+	}
+	requestAnimationFrame(step);
 }
 
 function flandrePattern4(from) {
