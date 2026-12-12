@@ -60,7 +60,7 @@ function flandrePattern3(from) {
 			}
 		};
 		range(1, 0, 1 / 64, function(f) {
-			var obj = newDannmaku(pos, null, 0, f * PI2, 0.175, 0, {
+			var obj = newDannmaku(pos, null, 0, f * PI2, 0.13125, 0, {
 				r: 3,
 				color: 'b',
 				tama: 'LongA',
