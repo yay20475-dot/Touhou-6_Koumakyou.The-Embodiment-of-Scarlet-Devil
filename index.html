@@ -1902,12 +1902,8 @@ _t.BulletNeedle = [
     }
     if (window.RES) RES.st_bomb_sc = 'Dream Sign "Evil-Sealing Circle"';
 
-    var scale = 0.5;
-    bombDuration = player.conf.bomb_duration * scale;
+    bombDuration = player.conf.bomb_duration / 2;
     player.is_bomb = bombDuration;
-    if (typeof player.is_invinc === 'number') player.is_invinc = bombDuration;
-    if (typeof player.invinc === 'number') player.invinc = bombDuration;
-
     startTime = performance.now();
     bombActive = true;
     spawnX = player.data.x;
@@ -1925,40 +1921,25 @@ _t.BulletNeedle = [
     bg.data.elem.object = bg;
 
     bg.anim(50, function(d) {
-      var elapsedMs = performance.now() - startTime;
-      if (elapsedMs >= bombDuration || bg.finished || bg.is_dying) {
-        if (player) {
-          player.is_bomb = 0;
-          if (typeof player.is_invinc === 'number') player.is_invinc = 0;
-          if (typeof player.invinc === 'number') player.invinc = 0;
-        }
-        bombActive = false;
-        fxCv.style.display = 'none';
-        if (d.elem.object == bg) d.elem.style.opacity = 0;
-        if (bg.scelem) bg.scelem.classList.remove('active');
-        DC.setTransform(1, 0, 0, 1, 0, 0);
-        bg.finished = true;
-        this.finished = true;
-        return;
-      }
-
       if (d.elem.object == bg) {
         var s = d.elem.style;
         s.opacity = limit_between(parseFloat(s.opacity) + d.dh * 50, 0, 1);
       }
-      var elapsed = elapsedMs / 1000;
-      var b = getBombBounds(elapsed);
-      SPRITE.eachObj(function(i, obj) {
-        if (!obj.is_dying && isInBombZone(obj.data.x, obj.data.y, obj.data.r || 5, b)) {
-          STORY.on(STORY.events.DANNMAKU_HIT, obj);
-        }
-      }, 'Dannmaku');
-      SPRITE.eachObj(function(i, enm) {
-        if (!enm.is_dying && !enm.is_invinc && isInBombZone(enm.data.x, enm.data.y, enm.data.r || 20, b)) {
-          enm.data.damage += 1.8;
-          if (enm.data.damage >= enm.data.life) STORY.on(STORY.events.ENEMY_KILL, enm);
-        }
-      }, 'Enemy');
+      if (!bg.is_dying) {
+        var elapsed = (performance.now() - startTime) / 1000;
+        var b = getBombBounds(elapsed);
+        SPRITE.eachObj(function(i, obj) {
+          if (!obj.is_dying && isInBombZone(obj.data.x, obj.data.y, obj.data.r || 5, b)) {
+            STORY.on(STORY.events.DANNMAKU_HIT, obj);
+          }
+        }, 'Dannmaku');
+        SPRITE.eachObj(function(i, enm) {
+          if (!enm.is_dying && !enm.is_invinc && isInBombZone(enm.data.x, enm.data.y, enm.data.r || 20, b)) {
+            enm.data.damage += 1.8;
+            if (enm.data.damage >= enm.data.life) STORY.on(STORY.events.ENEMY_KILL, enm);
+          }
+        }, 'Enemy');
+      }
     }, bg.data);
 
     if (bg.active = $i('.sc-bomb')) {
@@ -1967,7 +1948,7 @@ _t.BulletNeedle = [
       $i('.text', bg.scelem).innerHTML = RES.st_bomb_sc;
     }
     SPRITE.anim.add(newTicker(100, function() {
-      if (bg.finished || bg.is_dying || !bombActive) {
+      if (bg.finished || bg.is_dying) {
         if (bg.scelem) bg.scelem.classList.remove('active');
         DC.setTransform(1, 0, 0, 1, 0, 0);
         this.finished = true;
