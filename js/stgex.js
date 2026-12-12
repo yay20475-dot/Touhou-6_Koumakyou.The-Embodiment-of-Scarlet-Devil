@@ -1,3 +1,31 @@
+function flandreBatOnBomb(from) {
+	var currentState = STORY.state.s;
+	var wasBombing = false;
+	if (!from.frames_old) from.frames_old = from.frames;
+
+	STORY.timeout(function() {
+		if (from.is_dying || STORY.state.s !== currentState) {
+			if (wasBombing && from.frames_old) {
+				from.is_invinc = false;
+				UTIL.addFrameAnim(from, from.frames_old);
+			}
+			return true;
+		}
+		var pl = UTIL.getOneAlive('Player');
+		var isBombing = !!(pl && pl.is_bomb > 0);
+
+		if (isBombing && !wasBombing) {
+			wasBombing = true;
+			from.is_invinc = true;
+			UTIL.addFrameAnim(from, RES.frames.Bat);
+		} else if (!isBombing && wasBombing) {
+			wasBombing = false;
+			from.is_invinc = false;
+			UTIL.addFrameAnim(from, from.frames_old);
+		}
+	}, 50, null, 2000);
+}
+
 function flandrePattern1(from, interval) {
 	var currentState = STORY.state.s;
 	var rotAngle = 0;
@@ -21,6 +49,7 @@ function flandrePattern1(from, interval) {
 }
 
 function flandrePattern3(from) {
+	flandreBatOnBomb(from);
 	var currentState = STORY.state.s;
 	var ringAngle = 0;
 	var spiralAngle = 0;
@@ -85,6 +114,7 @@ function flandrePattern3(from) {
 }
 
 function flandrePattern4(from) {
+	flandreBatOnBomb(from);
 	var currentState = STORY.state.s;
 	STORY.timeout(function(d, n) {
 		if (from.is_dying || STORY.state.s !== currentState) return true;
@@ -163,7 +193,6 @@ function newStageEx(difficulty, next) {
 		},
 		{
 			scname: RES.st_stgex_sc1,
-			life: 1000,
 			duration: 99000,
 			pathnodes: [
 				{ v: 0.2 },
@@ -173,7 +202,6 @@ function newStageEx(difficulty, next) {
 		},
 		{
 			scname: RES.st_stgex_sc2,
-			life: 1000,
 			duration: 99000,
 			pathnodes: ieach(range(20), function(i, j, d) {
 				d.push({ t: 3500, fx: random(0.25, 0.75), fy: random(0.18, 0.3) });
