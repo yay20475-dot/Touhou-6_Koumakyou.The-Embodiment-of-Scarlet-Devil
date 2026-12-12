@@ -1820,19 +1820,19 @@
 				</label>
 			</div>
 		</form>
-		<form class="select-bomb absolute ui" eval-radios
-			ui-focus="GAME.state == GAME.states.SELECT_BOMB"
-			onescape="changeGameState('SELECT_CHAR')">
-			<div class="select-title"></div>
+<form class="select-bomb absolute ui" eval-radios
+	ui-focus="GAME.state == GAME.states.SELECT_BOMB"
+	onescape="window.isExtraStart ? changeGameState('MENU') : changeGameState('SELECT_CHAR')">
+	<div class="select-title"></div>
 <div class="menu-line">
-  <input type="radio" value="window.playerType='A'; isPracticeMode() ? changeGameState('SELECT_STAGE') : resetAndStart()" />
+  <input type="radio" value="window.playerType='A'; window.isExtraStart ? resetAndStart(newStageEx()) : (isPracticeMode() ? changeGameState('SELECT_STAGE') : resetAndStart())" />
   <label class="menu menu-bomb-a"></label>
 </div>
 <div class="menu-line">
-  <input type="radio" value="window.playerType='B'; isPracticeMode() ? changeGameState('SELECT_STAGE') : resetAndStart()" />
+  <input type="radio" value="window.playerType='B'; window.isExtraStart ? resetAndStart(newStageEx()) : (isPracticeMode() ? changeGameState('SELECT_STAGE') : resetAndStart())" />
   <label class="menu menu-bomb-b"></label>
 </div>
-		</form>
+</form>
 		<form class="select-stage absolute ui" eval-radios
 			ui-focus="GAME.state == GAME.states.SELECT_STAGE"
 			onescape="changeGameState('SELECT_BOMB')">
@@ -1889,7 +1889,7 @@
 	<label class="menu menu-title-start"></label>
 </div>
 <div class="menu-line">
-	<input type="radio" value="window.isExtraStart = true; changeGameState('SELECT_CHAR')" />
+	<input type="radio" value="window.isExtraStart = true; changeGameState('SELECT_BOMB')" />
 	<label class="menu menu-title-extra-start"></label>
 </div>
 <div class="menu-line">
