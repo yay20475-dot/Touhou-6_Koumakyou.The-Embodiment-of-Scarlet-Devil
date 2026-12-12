@@ -52,8 +52,6 @@
   #m-controls label { margin-left: 8px; }
 </style>
 <body>
-<script src="https://jsdelivr.net"></script>
-<script>eruda.init();</script>
 <div id="m-controls">
   <div>
     <label><input type="checkbox" id="muteAudio" onchange="toggleAudio(this.checked)">Mute Audio</label>
@@ -699,8 +697,6 @@
 	</script>
 	<!-- stg6 -->
 	<img id="stg6enm2" src="res/stg6enm2.png" />
-	<img id="stgexenm" src="res/stgexenm.png" />
-	<canvas id="stgexenmR" from="stgexenm 0 0 64 64" transform="mirror:x"></canvas>
 	<canvas id="stg6enmR" from="stg6enm2 64 0 128 80" transform="mirror:x"></canvas>
 	<img id="stg6bg" src="res/stg6bg.png" />
 	<canvas id="stg6bg_wall" from="stg6bg 0 0 256 128" transform="mirror:0,x" stack="y" scale="1.5"></canvas>
@@ -1086,16 +1082,6 @@
 				newFrame('stg6enmR',  64, 0, 64, 80),
 			])
 
-			newBossFrame('Flandre', [
-				newFrame('stgexenm', 0, 0, 64, 64),
-			], [
-				newFrame('stgexenm', 0, 0, 64, 64),
-			], [
-				newFrame('stgexenm', 0, 0, 64, 64),
-			], [
-				newFrame('stgexenmR', 0, 0, 64, 64),
-			])
-
 			_t.Fire = array(4, function(i) {
 				return newFrame('etama3', i*32, 192, 32, 32, 0, 0, { rotate:true })
 			})
@@ -1477,8 +1463,6 @@
 	<audio preload oncanplaythrough="this.complete=true" class="se" id="se_stg3_tan" src="res/se_stg3_tan.mp3"></audio>
 	<audio preload oncanplaythrough="this.complete=true" class="se" id="se_stg3_lz" src="res/se_stg3_lz.mp3"></audio>
 	<audio preload oncanplaythrough="this.complete=true" class="se" id="se_stg3_fire1" src="res/se_stg3_fire1.mp3"></audio>
-	<!-- extra stage -->
-	<script type="text/html" id="st_stgex_sc2">Q.E.D.「495年の波紋」</script>
 	<!--- bgms -->
 	<audio complete="true" loop="true" class="bgm" id="bgm_title" audio-src="res/bgm_title.mp3"></audio>
 	<!--
@@ -1560,7 +1544,6 @@
 				<div class="absolute ui-obj anim-in-01s" id="bg_sc_remilia" bg-rotate="0.02"
 					style="background:url(res/eff06.png);opacity:0;background-size:100%;
 						width:600px;height:600px;margin-left:-108px;margin-top:-76px"></div>
-				<div class="absolute ui-obj anim-in-01s" id="bg_sc_flandre" style="opacity:0;"></div>
 				<img class="absolute game-size ui-obj anim-in-01s" id="bg_score"
 					src="res/loading.png" style="opacity:0" />
 				<div class="absolute game-size ui-obj anim-in-01s" id="bg_bomb"
@@ -1580,7 +1563,6 @@
 				<div class="face f8a f2" id="face_sc_patchouli"></div>
 				<div class="face f9a" id="face_sc_sakuya"></div>
 				<div class="face f10a" id="face_sc_remilia"></div>
-<div class="face" id="face_sc_flandre"></div>
 				<span class="text scbg2"></span>
 			</div>
 			<div class="fl dg">
@@ -1853,18 +1835,18 @@
 		<form class="menu-title ui" eval-radios
 			ui-focus="GAME.state == GAME.states.MENU"
 			onescape="checkRadio($i('input', $i('.menu-title-quit').parentNode))">
-<div class="menu-line">
-	<input type="radio" value="window.isExtraStart = false; changeGameState('SELECT_DIFF')" />
-	<label class="menu menu-title-start"></label>
-</div>
-<div class="menu-line">
-	<input type="radio" value="window.isExtraStart = true; resetAndStart(newStageEx());" />
-	<label class="menu menu-title-extra-start"></label>
-</div>
-<div class="menu-line">
-	<input type="radio" value="window.isExtraStart = false; changeGameState('SELECT_DIFF')" />
-	<label class="menu menu-title-practice-start"></label>
-</div>
+			<div class="menu-line">
+				<input type="radio" value="changeGameState('SELECT_DIFF')" />
+				<label class="menu menu-title-start"></label>
+			</div>
+			<div class="menu-line">
+				<input type="radio" disabled />
+				<label class="menu menu-title-extra-start"></label>
+			</div>
+			<div class="menu-line">
+				<input type="radio" value="changeGameState('SELECT_DIFF')" />
+				<label class="menu menu-title-practice-start"></label>
+			</div>
 			<div class="menu-line">
 				<input type="radio" disabled />
 				<label class="menu menu-title-replay"></label>
@@ -1895,7 +1877,6 @@
 <script src="js/stg4.js"></script>
 <script src="js/stg5.js"></script>
 <script src="js/stg6.js"></script>
-<script src="js/stgex.js"></script>
 <script src="js/index.js"></script>
 <script>
   document.addEventListener('touchstart', function unlockAudio() {
