@@ -27,20 +27,20 @@ function flandrePattern3(from) {
 	var frame = 0;
 
 	function fireRing(dir) {
-		ringAngle += 0.5 * dir;
-		var count = 24;
+		ringAngle += 0.8 * dir;
+		var count = 28;
 		range(1, 0, 1 / count, function(f) {
-			if (f > 0.22) {
+			if (f > 0.35) {
 				var angle = f * PI2 + ringAngle;
 				newDannmaku(from, null, 0, angle, 0.11, 0, {
 					color: 'r',
 					tama: 'TamaB',
 				});
-				newDannmaku(from, null, 0, angle, 0.15, 0, {
+				newDannmaku(from, null, 0, angle, 0.145, 0, {
 					color: 'r',
 					tama: 'TamaB',
 				});
-				newDannmaku(from, null, 0, angle, 0.19, 0, {
+				newDannmaku(from, null, 0, angle, 0.18, 0, {
 					color: 'r',
 					tama: 'TamaB',
 				});
@@ -60,16 +60,14 @@ function flandrePattern3(from) {
 				if (cycleFrame === 0 || cycleFrame % 48 === 0) {
 					fireRing(dir);
 				}
-				if (frame % 1 === 0) {
-					spiralAngle += 1 * dir;
-					if (cycleFrame % 48 < 36) {
-						newDannmaku(from, null, 0, spiralAngle, 0.18, 0, {
-							r: 3,
-							color: 'y',
-							tama: 'LongA',
-						});
-						if (cycleFrame % 4 === 0) RES.se_tan00.replay();
-					}
+				spiralAngle += 0.16 * dir;
+				if (cycleFrame % 48 < 36) {
+					newDannmaku(from, null, 0, spiralAngle, 0.16, 0, {
+						r: 3,
+						color: 'w',
+						tama: 'LongA',
+					});
+					if (cycleFrame % 4 === 0) RES.se_tan00.replay();
 				}
 			}
 			frame++;
