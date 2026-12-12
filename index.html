@@ -1856,33 +1856,33 @@
 	<label class="menu menu-title-start"></label>
 </div>
 <div class="menu-line">
-	<input type="radio" value="window.isExtraStart = false; changeGameState('SELECT_DIFF')" />
-	<label class="menu menu-title-practice-start"></label>
-</div>
-<div class="menu-line">
-	<input type="radio" disabled />
-	<label class="menu menu-title-replay"></label>
-</div>
-<div class="menu-line">
-	<input type="radio" disabled />
-	<label class="menu menu-title-score"></label>
-</div>
-<div class="menu-line">
-	<input type="radio" disabled />
-	<label class="menu menu-title-music-room"></label>
-</div>
-<div class="menu-line">
-	<input type="radio" disabled />
-	<label class="menu menu-title-option"></label>
-</div>
-<div class="menu-line">
-	<input type="radio" value="window.isExtraStart = true; changeGameState('SELECT_CHAR')" />
+	<input type="radio" value="window.isExtraStart = true; resetAndStart(newStageEx());" />
 	<label class="menu menu-title-extra-start"></label>
 </div>
 <div class="menu-line">
-	<input type="radio" value="window.close()" />
-	<label class="menu menu-title-quit"></label>
+	<input type="radio" value="window.isExtraStart = false; changeGameState('SELECT_DIFF')" />
+	<label class="menu menu-title-practice-start"></label>
 </div>
+			<div class="menu-line">
+				<input type="radio" disabled />
+				<label class="menu menu-title-replay"></label>
+			</div>
+			<div class="menu-line">
+				<input type="radio" disabled />
+				<label class="menu menu-title-score"></label>
+			</div>
+			<div class="menu-line">
+				<input type="radio" disabled />
+				<label class="menu menu-title-music-room"></label>
+			</div>
+			<div class="menu-line">
+				<input type="radio" disabled />
+				<label class="menu menu-title-option"></label>
+			</div>
+			<div class="menu-line">
+				<input type="radio" value="window.close()" />
+				<label class="menu menu-title-quit"></label>
+			</div>
 		</form>
 	</div>
 </div>
