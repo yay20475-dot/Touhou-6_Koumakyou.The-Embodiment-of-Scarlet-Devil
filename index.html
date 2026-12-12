@@ -391,6 +391,38 @@
 		transform="rotate:{{range(180, 0, 10)}}"></canvas>
 	<canvas id="bullet1" from="player0L 144 0 16 16"
 		transform="rotate:{{range(90, 0, 15)}}"></canvas>
+<canvas id="bullet_needle" width="16" height="32"></canvas>
+<script>
+(function() {
+  var cv = document.getElementById('bullet_needle');
+  var ctx = cv.getContext('2d');
+  var imgData = ctx.createImageData(16, 32);
+  var palette = [0x00000000, 0x668899AA, 0xCCDDDDFF, 0xFFFFFFFF];
+  var hexRows = [
+    "0000000110000000", "0000000220000000", "0000001331000000", "0000001331000000",
+    "0000002332000000", "0000002332000000", "0000012332100000", "0000012332100000",
+    "0000013333100000", "0000013333100000", "0000023333200000", "0000023333200000",
+    "0000123333210000", "0000123333210000", "0000133333310000", "0000133333310000",
+    "0000133333310000", "0000133333310000", "0000123333210000", "0000123333210000",
+    "0000123333210000", "0000023333200000", "0000023333200000", "0000012332100000",
+    "0000012332100000", "0000012222100000", "0000001221000000", "0000001221000000",
+    "0000000110000000", "0000000110000000", "0000000000000000", "0000000000000000"
+  ];
+  var data32 = new Uint32Array(imgData.data.buffer);
+  for (var y = 0; y < 32; y++) {
+    for (var x = 0; x < 16; x++) {
+      var colorIdx = parseInt(hexRows[y][x], 16);
+      var argb = palette[colorIdx];
+      var a = (argb >>> 24) & 0xFF;
+      var r = (argb >>> 16) & 0xFF;
+      var g = (argb >>> 8) & 0xFF;
+      var b = argb & 0xFF;
+      data32[y * 16 + x] = (a << 24) | (b << 16) | (g << 8) | r;
+    }
+  }
+  ctx.putImageData(imgData, 0, 0);
+})();
+</script>
 	<canvas id="onmyou" from="player0L 128 16 16 16"
 		transform="rotate:{{range(360, 0, 20)}}"></canvas>
 	<img id="etama2" src="res/etama2.png" />
@@ -832,6 +864,9 @@
 			_t.Bullet1 = array(RES.bullet1.width/16, function(i) {
 				return extend({ res:'bullet1', sy:0, sw:16, sh:16, w:16, h:16 }, { sx:16*i });
 			});
+_t.BulletNeedle = [
+  { res: 'bullet_needle', sx: 0, sy: 0, sw: 16, sh: 32, w: 16, h: 32 }
+];
 			_t.BulletD = [
 				{ res:'player0L', sx:160, sy: 0, sw:16, sh:16, w:16, h:16 },
 				{ res:'player0L', sx:176, sy: 0, sw:16, sh:16, w:16, h:16 },
@@ -1775,14 +1810,14 @@
 			ui-focus="GAME.state == GAME.states.SELECT_BOMB"
 			onescape="changeGameState('SELECT_CHAR')">
 			<div class="select-title"></div>
-			<div class="menu-line">
-				<input type="radio" value="isPracticeMode() ? changeGameState('SELECT_STAGE') : resetAndStart()" />
-				<label class="menu menu-bomb-a"></label>
-			</div>
-			<div class="menu-line">
-				<input type="radio" />
-				<label class="menu menu-bomb-b"></label>
-			</div>
+<div class="menu-line">
+  <input type="radio" value="window.playerType='A'; isPracticeMode() ? changeGameState('SELECT_STAGE') : resetAndStart()" />
+  <label class="menu menu-bomb-a"></label>
+</div>
+<div class="menu-line">
+  <input type="radio" value="window.playerType='B'; isPracticeMode() ? changeGameState('SELECT_STAGE') : resetAndStart()" />
+  <label class="menu menu-bomb-b"></label>
+</div>
 		</form>
 		<form class="select-stage absolute ui" eval-radios
 			ui-focus="GAME.state == GAME.states.SELECT_STAGE"
@@ -1878,6 +1913,94 @@
 <script src="js/stg5.js"></script>
 <script src="js/stg6.js"></script>
 <script src="js/index.js"></script>
+<canvas id="bomb_b_fx" width="384" height="448" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5;display:none;"></canvas>
+<script>
+(function() {
+  var origBombSc = document.getElementById('st_bomb_sc');
+  var gameBox = document.querySelector('.game');
+  var fxCv = document.getElementById('bomb_b_fx');
+  if (gameBox && fxCv) gameBox.appendChild(fxCv);
+  var ctx = fxCv.getContext('2d');
+  var bombActive = false;
+  var startTime = 0;
+  var spawnX = 192;
+  var spawnY = 350;
+
+  function triggerBombBFX() {
+    if (window.playerType !== 'B') return;
+    if (origBombSc) origBombSc.innerHTML = '梦符「封魔阵」';
+    startTime = performance.now();
+    bombActive = true;
+    spawnX = (window.GAME && GAME.player) ? GAME.player.x : fxCv.width / 2;
+    spawnY = (window.GAME && GAME.player) ? GAME.player.y : fxCv.height * 0.8;
+    fxCv.style.display = 'block';
+  }
+
+  window.addEventListener('keydown', function(e) {
+    if ((e.keyCode === 88 || e.which === 88) && window.GAME && GAME.state === GAME.states.RUNNING) {
+      if (window.STATICS && STATICS.bomb > 0 && window.playerType === 'B' && !bombActive) {
+        triggerBombBFX();
+      }
+    }
+  }, true);
+
+  function renderBombB() {
+    var now = performance.now();
+    var isRunning = window.GAME && GAME.state === GAME.states.RUNNING;
+    var elapsed = (now - startTime) / 1000;
+    var stillBombing = (window.GAME && GAME.player && GAME.player.bomb_time > 0) || (elapsed < 3.5);
+
+    if (bombActive && window.playerType === 'B' && stillBombing) {
+      var w = fxCv.width;
+      var h = fxCv.height;
+      ctx.clearRect(0, 0, w, h);
+
+      var speedX = 240;
+      var speedY = 340;
+
+      var vHalfW = 14 + elapsed * speedX * 0.65;
+      var vHalfH = 24 + elapsed * speedY;
+      var vLeft = Math.max(0, spawnX - vHalfW);
+      var vRight = Math.min(w, spawnX + vHalfW);
+      var vTop = Math.max(0, spawnY - vHalfH);
+      var vBottom = Math.min(h, spawnY + vHalfH);
+
+      var hHalfW = 24 + elapsed * speedX;
+      var hHalfH = 14 + elapsed * speedY * 0.65;
+      var hLeft = Math.max(0, spawnX - hHalfW);
+      var hRight = Math.min(w, spawnX + hHalfW);
+      var hTop = Math.max(0, spawnY - hHalfH);
+      var hBottom = Math.min(h, spawnY + hHalfH);
+
+      var iLeft = Math.max(vLeft, hLeft);
+      var iRight = Math.min(vRight, hRight);
+      var iTop = Math.max(vTop, hTop);
+      var iBottom = Math.min(vBottom, hBottom);
+
+      ctx.save();
+
+      ctx.fillStyle = 'rgba(205, 85, 95, 0.55)';
+      ctx.fillRect(vLeft, vTop, vRight - vLeft, vBottom - vTop);
+
+      ctx.fillStyle = 'rgba(135, 130, 215, 0.55)';
+      ctx.fillRect(hLeft, hTop, hRight - hLeft, hBottom - hTop);
+
+      if (iRight > iLeft && iBottom > iTop) {
+        ctx.clearRect(iLeft, iTop, iRight - iLeft, iBottom - iTop);
+      }
+
+      ctx.restore();
+    } else if (bombActive && (!isRunning && elapsed < 3.5)) {
+    } else if (bombActive) {
+      bombActive = false;
+      fxCv.style.display = 'none';
+      if (origBombSc) origBombSc.innerHTML = '灵符「梦想封印」';
+    }
+    requestAnimationFrame(renderBombB);
+  }
+  requestAnimationFrame(renderBombB);
+})();
+</script>
 <script>
   document.addEventListener('touchstart', function unlockAudio() {
     var audios = document.querySelectorAll('audio');
