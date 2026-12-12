@@ -51,16 +51,17 @@ function flandrePattern1(from, interval) {
 function flandrePattern3(from) {
 	flandreBatOnBomb(from);
 	var currentState = STORY.state.s;
-	var ringAngle = 0;
 	var spiralAngle = 0;
 	var frame = 0;
 
-	function fireRing(dir) {
-		ringAngle += 0.8 * dir;
+	function fireRing(gapCenterAngle, dir) {
 		var count = 28;
+		var gapHalf = 0.35 * PI;
+		var ringBase = gapCenterAngle + (0.25 * dir);
 		range(1, 0, 1 / count, function(f) {
-			if (f > 0.35) {
-				var angle = f * PI2 + ringAngle;
+			var angle = ringBase + f * PI2;
+			var diff = Math.atan2(Math.sin(angle - ringBase), Math.cos(angle - ringBase));
+			if (Math.abs(diff) > gapHalf) {
 				newDannmaku(from, null, 0, angle, 0.11, 0, {
 					color: 'r',
 					tama: 'TamaB',
@@ -86,13 +87,14 @@ function flandrePattern3(from) {
 			var dir = (cycleIndex % 2 === 0) ? 1 : -1;
 
 			if (cycleFrame < 300) {
-				if (cycleFrame === 0 || cycleFrame % 48 === 0) {
-					fireRing(dir);
-				}
 				spiralAngle += 0.16 * dir;
 				if (cycleFrame % 2 === 0) {
 					var shotIdx = Math.floor(cycleFrame / 2);
-					if (shotIdx % 16 < 14) {
+					var modIdx = shotIdx % 16;
+					if (modIdx === 14) {
+						fireRing(spiralAngle + 0.16 * dir, dir);
+					}
+					if (modIdx < 14) {
 						array(4, function(i) {
 							var offset = (i - 1.5) * 9;
 							var spawnAngle = spiralAngle + (offset >= 0 ? PI / 2 : -PI / 2);
