@@ -180,7 +180,7 @@ function newStageEx(difficulty, next) {
 			}, [
 				{ v: 0.15 },
 				{ fx: 0.5, fy: 0.25 },
-				{ t: 200, fn: flandrePattern1, args: [660] },
+				{ t: 200, fn: flandrePattern1, args: [1320] },
 			]),
 		},
 		{
@@ -190,7 +190,7 @@ function newStageEx(difficulty, next) {
 			}, [
 				{ v: 0.18 },
 				{ fx: 0.5, fy: 0.25 },
-				{ t: 200, fn: flandrePattern1, args: [330] },
+				{ t: 200, fn: flandrePattern1, args: [660] },
 			]),
 		},
 		{
