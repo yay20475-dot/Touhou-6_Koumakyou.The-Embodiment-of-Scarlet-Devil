@@ -34,7 +34,7 @@ function flandrePattern1(from, interval) {
 		rotAngle += 1;
 		var count = 64;
 		array(2, function(layer) {
-			var speed = layer === 0 ? 0.028 : 0.0175;
+			var speed = layer === 0 ? 0.14 : 0.0875;
 			var dir = layer === 0 ? 1 : -1;
 			range(1, 0, 1 / count, function(f) {
 				newDannmaku(from, null, 0, f * PI2 + (layer * 0.02) + (rotAngle * dir), speed, 0, {
