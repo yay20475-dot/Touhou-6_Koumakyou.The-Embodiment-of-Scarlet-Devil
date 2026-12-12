@@ -1925,7 +1925,7 @@ _t.BulletNeedle = [
   var startTime = 0;
   var spawnX = 192;
   var spawnY = 350;
-  var bombDuration = 2500;
+  var bombDuration = 1250;
 
   function getBombBounds(elapsed) {
     var w = fxCv.width;
@@ -1936,9 +1936,9 @@ _t.BulletNeedle = [
     var bLeft = 0;
     var bRight = w;
 
-    var expandT = Math.max(0, elapsed - 0.5);
-    var expandSpeed = 320;
-    var holeSpeed = 240;
+    var expandT = Math.max(0, elapsed - 1.0);
+    var expandSpeed = 1280;
+    var holeSpeed = 960;
 
     var baseHalf = 42;
     var rHalfW = baseHalf + expandT * expandSpeed;
@@ -1992,36 +1992,67 @@ _t.BulletNeedle = [
         y: y,
         vx: 0,
         vy: -1.6,
-        damage_pt: 1,
+        damage_pt: 1.1,
         frames: RES.frames.BulletNeedle,
         opacity: 0.85
       });
     }
 
-    if (level < 16) {
+    var needleMult = 1.1;
+    var needleRate = 0;
+
+    if (level < 8) {
       newBulletOne(from, null, 0);
-    } else if (level < 48) {
+      needleRate = 0;
+    } else if (level < 16) {
+      newBulletOne(from, null, 0);
+      needleRate = 1 / 6;
+    } else if (level < 32) {
       newBulletOne(from, null, 2);
       newBulletOne(from, null, -2);
-      spawnNeedle(oxL, oyL);
-      spawnNeedle(oxR, oyR);
+      needleRate = 1 / 6;
+    } else if (level < 48) {
+      newBulletOne(from, null, 0);
+      newBulletOne(from, null, 6);
+      newBulletOne(from, null, -6);
+      needleRate = 1 / 6;
     } else if (level < 80) {
       newBulletOne(from, null, 0);
-      newBulletOne(from, null, 5);
-      newBulletOne(from, null, -5);
-      spawnNeedle(oxL - 6, oyL);
-      spawnNeedle(oxL + 6, oyL);
-      spawnNeedle(oxR - 6, oyR);
-      spawnNeedle(oxR + 6, oyR);
+      newBulletOne(from, null, 6);
+      newBulletOne(from, null, -6);
+      needleRate = 2 / 6;
+    } else if (level < 100) {
+      newBulletOne(from, null, 0);
+      newBulletOne(from, null, 6);
+      newBulletOne(from, null, -6);
+      needleRate = 3 / 6;
+    } else if (level < 128) {
+      newBulletOne(from, null, 0);
+      newBulletOne(from, null, 6);
+      newBulletOne(from, null, -6);
+      needleRate = 6 / 6;
     } else {
       newBulletOne(from, null, 1);
       newBulletOne(from, null, -1);
       newBulletOne(from, null, 6);
       newBulletOne(from, null, -6);
-      spawnNeedle(oxL - 10, oyL);
-      spawnNeedle(oxL + 4, oyL - 8);
-      spawnNeedle(oxR - 4, oyR - 8);
-      spawnNeedle(oxR + 10, oyR);
+      needleRate = 6 / 6;
+    }
+
+    if (needleRate > 0) {
+      from.needle_acc = (from.needle_acc || 0) + needleRate * needleMult;
+      while (from.needle_acc >= 1) {
+        from.needle_acc -= 1;
+        if (level < 80) {
+          spawnNeedle(oxL, oyL);
+          spawnNeedle(oxR, oyR);
+        } else {
+          spawnNeedle(oxL - 6, oyL);
+          spawnNeedle(oxL + 6, oyL);
+          spawnNeedle(oxR - 6, oyR);
+          spawnNeedle(oxR + 6, oyR);
+        }
+      }
     }
   };
 
@@ -2033,7 +2064,7 @@ _t.BulletNeedle = [
     }
     if (window.RES) RES.st_bomb_sc = '梦符「封魔阵」';
 
-    bombDuration = player.conf.bomb_duration / 2;
+    bombDuration = player.conf.bomb_duration / 4;
     player.is_bomb = bombDuration;
     startTime = performance.now();
     bombActive = true;
@@ -2066,7 +2097,7 @@ _t.BulletNeedle = [
         }, 'Dannmaku');
         SPRITE.eachObj(function(i, enm) {
           if (!enm.is_dying && !enm.is_invinc && isInBombZone(enm.data.x, enm.data.y, enm.data.r || 20, b)) {
-            enm.data.damage += 2.4;
+            enm.data.damage += 9.6;
             if (enm.data.damage >= enm.data.life) STORY.on(STORY.events.ENEMY_KILL, enm);
           }
         }, 'Enemy');
@@ -2103,7 +2134,7 @@ _t.BulletNeedle = [
       var h = fxCv.height;
       ctx.clearRect(0, 0, w, h);
 
-      var fadeIn = Math.min(1, elapsed / 0.35);
+      var fadeIn = Math.min(1, elapsed / 0.18);
       var b = getBombBounds(elapsed);
       var rLeft = b.rLeft, rRight = b.rRight, rTop = b.rTop, rBottom = b.rBottom;
       var bLeft = b.bLeft, bRight = b.bRight, bTop = b.bTop, bBottom = b.bBottom;
