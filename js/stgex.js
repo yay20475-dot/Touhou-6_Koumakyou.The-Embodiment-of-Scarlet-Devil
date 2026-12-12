@@ -22,12 +22,12 @@ function flandrePattern1(from, interval) {
 
 function flandrePattern3(from) {
 	var currentState = STORY.state.s;
-	var spiralAngle = 0;
 	var ringAngle = 0;
+	var spiralAngle = 0;
 	var frame = 0;
 
-	function fireRing() {
-		ringAngle += 0.5;
+	function fireRing(dir) {
+		ringAngle += 0.5 * dir;
 		var count = 24;
 		range(1, 0, 1 / count, function(f) {
 			if (f > 0.22) {
@@ -49,22 +49,28 @@ function flandrePattern3(from) {
 		RES.se_tan02.replay();
 	}
 
-	fireRing();
-
 	function step() {
 		if (from.is_dying || STORY.state.s !== currentState) return;
 		if (!window.GAME || GAME.state === GAME.states.RUNNING) {
-			spiralAngle += 1;
-			if (frame % 48 < 36) {
-				newDannmaku(from, null, 0, spiralAngle, 0.18, 0, {
-					r: 3,
-					color: 'y',
-					tama: 'LongA',
-				});
-				if (frame % 4 === 0) RES.se_tan00.replay();
-			}
-			if (frame > 0 && frame % 48 === 0) {
-				fireRing();
+			var cycleIndex = Math.floor(frame / 360);
+			var cycleFrame = frame % 360;
+			var dir = (cycleIndex % 2 === 0) ? 1 : -1;
+
+			if (cycleFrame < 300) {
+				if (cycleFrame === 0 || cycleFrame % 48 === 0) {
+					fireRing(dir);
+				}
+				if (frame % 1 === 0) {
+					spiralAngle += 1 * dir;
+					if (cycleFrame % 48 < 36) {
+						newDannmaku(from, null, 0, spiralAngle, 0.18, 0, {
+							r: 3,
+							color: 'y',
+							tama: 'LongA',
+						});
+						if (cycleFrame % 4 === 0) RES.se_tan00.replay();
+					}
+				}
 			}
 			frame++;
 		}
