@@ -1805,7 +1805,7 @@ _t.BulletNeedle = [
 
   function isInBombZone(x, y, r, b) {
     var hitRed = (x + r >= b.rLeft && x - r <= b.rRight && y + r >= b.rTop && y - r <= b.rBottom);
-    var hitBlue = (x + r >= b.bLeft && x - r <= b.bRight && y + r >= b.bTop && y - r <= b.rBottom);
+    var hitBlue = (x + r >= b.bLeft && x - r <= b.bRight && y + r >= b.bTop && y - r <= b.bBottom);
     return hitRed || hitBlue;
   }
 
