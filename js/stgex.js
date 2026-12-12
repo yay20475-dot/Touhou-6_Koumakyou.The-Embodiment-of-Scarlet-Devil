@@ -90,7 +90,7 @@ function flandrePattern3(from) {
 				spiralAngle += 0.08 * dir;
 				if (cycleFrame % 2 === 0) {
 					var shotIdx = Math.floor(cycleFrame / 2);
-					var modIdx = shotIdx % 16;
+					var modIdx = shotIdx % 15;
 					if (modIdx === 14) {
 						fireRing(spiralAngle + 0.16 * dir, dir);
 					}
