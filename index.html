@@ -2076,10 +2076,10 @@ _t.BulletNeedle = [
   var origNewBomb = window.newBomb;
   window.newBomb = function(player) {
     if (window.playerType !== 'B') {
-      if (window.RES) RES.st_bomb_sc = 'çµç¬¦ãæ¢¦æ³å°å°ã';
+      if (window.RES) RES.st_bomb_sc = '霊符「夢想封印」';
       return origNewBomb.apply(this, arguments);
     }
-    if (window.RES) RES.st_bomb_sc = 'æ¢¦ç¬¦ãå°é­éµã';
+    if (window.RES) RES.st_bomb_sc = '夢符「封魔陣」';
 
     bombDuration = player.conf.bomb_duration / 2;
     player.is_bomb = bombDuration;
