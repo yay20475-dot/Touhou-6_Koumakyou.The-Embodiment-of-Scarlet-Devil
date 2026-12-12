@@ -391,38 +391,39 @@
 		transform="rotate:{{range(180, 0, 10)}}"></canvas>
 	<canvas id="bullet1" from="player0L 144 0 16 16"
 		transform="rotate:{{range(90, 0, 15)}}"></canvas>
-<canvas id="bullet_needle" width="16" height="32"></canvas>
-<script>
-(function() {
-  var cv = document.getElementById('bullet_needle');
-  var ctx = cv.getContext('2d');
-  var imgData = ctx.createImageData(16, 32);
-  var palette = [0x00000000, 0x668899AA, 0xCCDDDDFF, 0xFFFFFFFF];
-  var hexRows = [
-    "0000000110000000", "0000000220000000", "0000001331000000", "0000001331000000",
-    "0000002332000000", "0000002332000000", "0000012332100000", "0000012332100000",
-    "0000013333100000", "0000013333100000", "0000023333200000", "0000023333200000",
-    "0000123333210000", "0000123333210000", "0000133333310000", "0000133333310000",
-    "0000133333310000", "0000133333310000", "0000123333210000", "0000123333210000",
-    "0000123333210000", "0000023333200000", "0000023333200000", "0000012332100000",
-    "0000012332100000", "0000012222100000", "0000001221000000", "0000001221000000",
-    "0000000110000000", "0000000110000000", "0000000000000000", "0000000000000000"
-  ];
-  var data32 = new Uint32Array(imgData.data.buffer);
-  for (var y = 0; y < 32; y++) {
-    for (var x = 0; x < 16; x++) {
-      var colorIdx = parseInt(hexRows[y][x], 16);
-      var argb = palette[colorIdx];
-      var a = (argb >>> 24) & 0xFF;
-      var r = (argb >>> 16) & 0xFF;
-      var g = (argb >>> 8) & 0xFF;
-      var b = argb & 0xFF;
-      data32[y * 16 + x] = (a << 24) | (b << 16) | (g << 8) | r;
-    }
-  }
-  ctx.putImageData(imgData, 0, 0);
-})();
-</script>
+	<canvas id="bullet_needle" width="16" height="32"></canvas>
+	<script id="gen_needle">
+	(function(RES) {
+	  var cv = document.getElementById('bullet_needle');
+	  var ctx = cv.getContext('2d');
+	  var imgData = ctx.createImageData(16, 32);
+	  var palette = [0x00000000, 0x668899AA, 0xCCDDDDFF, 0xFFFFFFFF];
+	  var hexRows = [
+	    "0000000110000000", "0000000220000000", "0000001331000000", "0000001331000000",
+	    "0000002332000000", "0000002332000000", "0000012332100000", "0000012332100000",
+	    "0000013333100000", "0000013333100000", "0000023333200000", "0000023333200000",
+	    "0000123333210000", "0000123333210000", "0000133333310000", "0000133333310000",
+	    "0000133333310000", "0000133333310000", "0000123333210000", "0000123333210000",
+	    "0000123333210000", "0000023333200000", "0000023333200000", "0000012332100000",
+	    "0000012332100000", "0000012222100000", "0000001221000000", "0000001221000000",
+	    "0000000110000000", "0000000110000000", "0000000000000000", "0000000000000000"
+	  ];
+	  var data32 = new Uint32Array(imgData.data.buffer);
+	  for (var y = 0; y < 32; y++) {
+	    for (var x = 0; x < 16; x++) {
+	      var colorIdx = parseInt(hexRows[y][x], 16);
+	      var argb = palette[colorIdx];
+	      var a = (argb >>> 24) & 0xFF;
+	      var r = (argb >>> 16) & 0xFF;
+	      var g = (argb >>> 8) & 0xFF;
+	      var b = argb & 0xFF;
+	      data32[y * 16 + x] = (a << 24) | (b << 16) | (g << 8) | r;
+	    }
+	  }
+	  ctx.putImageData(imgData, 0, 0);
+	  return cv;
+	})
+	</script>
 	<canvas id="onmyou" from="player0L 128 16 16 16"
 		transform="rotate:{{range(360, 0, 20)}}"></canvas>
 	<img id="etama2" src="res/etama2.png" />
@@ -1914,9 +1915,9 @@ _t.BulletNeedle = [
 <script src="js/stg6.js"></script>
 <script src="js/index.js"></script>
 <canvas id="bomb_b_fx" width="384" height="448" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5;display:none;"></canvas>
+<canvas id="bomb_b_fx" width="384" height="448" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5;display:none;"></canvas>
 <script>
 (function() {
-  var origBombSc = document.getElementById('st_bomb_sc');
   var gameBox = document.querySelector('.game');
   var fxCv = document.getElementById('bomb_b_fx');
   if (gameBox && fxCv) gameBox.appendChild(fxCv);
@@ -1926,29 +1927,82 @@ _t.BulletNeedle = [
   var spawnX = 192;
   var spawnY = 350;
 
-  function triggerBombBFX() {
-    if (window.playerType !== 'B') return;
-    if (origBombSc) origBombSc.innerHTML = '梦符「封魔阵」';
-    startTime = performance.now();
-    bombActive = true;
-    spawnX = (window.GAME && GAME.player) ? GAME.player.x : fxCv.width / 2;
-    spawnY = (window.GAME && GAME.player) ? GAME.player.y : fxCv.height * 0.8;
-    fxCv.style.display = 'block';
-  }
-
-  window.addEventListener('keydown', function(e) {
-    if ((e.keyCode === 88 || e.which === 88) && window.GAME && GAME.state === GAME.states.RUNNING) {
-      if (window.STATICS && STATICS.bomb > 0 && window.playerType === 'B' && !bombActive) {
-        triggerBombBFX();
-      }
+  var origNewBullet = window.newBullet;
+  window.newBullet = function(from, level) {
+    if (window.playerType !== 'B') {
+      return origNewBullet.apply(this, arguments);
     }
-  }, true);
+    if (!from.onmyous) {
+      from.onmyous = {
+        left: newOnmyou(from, 'OnmyouR', { x:-25, y:0 }, { x:-8, y:-28 }),
+        right: newOnmyou(from, 'Onmyou', { x:+25, y:0 }, { x:+8, y:-28 })
+      };
+    }
+    var oxL = from.onmyous.left.data.x;
+    var oyL = from.onmyous.left.data.y;
+    var oxR = from.onmyous.right.data.x;
+    var oyR = from.onmyous.right.data.y;
+
+    function spawnNeedle(x, y, dmg) {
+      SPRITE.newObj('Bullet', {
+        x: x,
+        y: y,
+        vx: 0,
+        vy: -1.6,
+        damage_pt: dmg || 2,
+        frames: RES.frames.BulletNeedle,
+        opacity: 0.85
+      });
+    }
+
+    if (level < 16) {
+      newBulletOne(from, null, 0);
+    } else if (level < 48) {
+      newBulletOne(from, null, 2);
+      newBulletOne(from, null, -2);
+      spawnNeedle(oxL, oyL, 2);
+      spawnNeedle(oxR, oyR, 2);
+    } else if (level < 80) {
+      newBulletOne(from, null, 0);
+      newBulletOne(from, null, 5);
+      newBulletOne(from, null, -5);
+      spawnNeedle(oxL - 6, oyL, 2);
+      spawnNeedle(oxL + 6, oyL, 2);
+      spawnNeedle(oxR - 6, oyR, 2);
+      spawnNeedle(oxR + 6, oyR, 2);
+    } else {
+      newBulletOne(from, null, 1);
+      newBulletOne(from, null, -1);
+      newBulletOne(from, null, 6);
+      newBulletOne(from, null, -6);
+      spawnNeedle(oxL - 10, oyL, 3);
+      spawnNeedle(oxL + 4, oyL - 8, 3);
+      spawnNeedle(oxR - 4, oyR - 8, 3);
+      spawnNeedle(oxR + 10, oyR, 3);
+    }
+  };
+
+  var origNewBomb = window.newBomb;
+  window.newBomb = function(player) {
+    if (window.RES) {
+      RES.st_bomb_sc = (window.playerType === 'B') ? '梦符「封魔阵」' : '灵符「梦想封印」';
+    }
+    origNewBomb.apply(this, arguments);
+    if (window.playerType === 'B') {
+      startTime = performance.now();
+      bombActive = true;
+      spawnX = player.data.x;
+      spawnY = player.data.y;
+      fxCv.style.display = 'block';
+    }
+  };
 
   function renderBombB() {
     var now = performance.now();
     var isRunning = window.GAME && GAME.state === GAME.states.RUNNING;
+    var pl = (window.UTIL && UTIL.getOneAlive) ? UTIL.getOneAlive('Player') : null;
     var elapsed = (now - startTime) / 1000;
-    var stillBombing = (window.GAME && GAME.player && GAME.player.bomb_time > 0) || (elapsed < 3.5);
+    var stillBombing = pl ? (pl.is_bomb > 0) : (elapsed < 5.0);
 
     if (bombActive && window.playerType === 'B' && stillBombing) {
       var w = fxCv.width;
@@ -1990,11 +2044,10 @@ _t.BulletNeedle = [
       }
 
       ctx.restore();
-    } else if (bombActive && (!isRunning && elapsed < 3.5)) {
+    } else if (bombActive && !isRunning && stillBombing) {
     } else if (bombActive) {
       bombActive = false;
       fxCv.style.display = 'none';
-      if (origBombSc) origBombSc.innerHTML = '灵符「梦想封印」';
     }
     requestAnimationFrame(renderBombB);
   }
