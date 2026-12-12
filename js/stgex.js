@@ -3,7 +3,7 @@ function flandrePattern1(from, interval) {
 	var rotAngle = 0;
 	STORY.timeout(function(d, n) {
 		if (from.is_dying || STORY.state.s !== currentState) return true;
-		rotAngle += 0.12;
+		rotAngle += 1;
 		var count = 64;
 		array(2, function(layer) {
 			var speed = layer === 0 ? 0.28 : 0.175;
@@ -22,10 +22,8 @@ function flandrePattern1(from, interval) {
 
 function flandrePattern3(from) {
 	var currentState = STORY.state.s;
-	var rotAngle = 0;
 	STORY.timeout(function(d, n) {
 		if (from.is_dying || STORY.state.s !== currentState) return true;
-		rotAngle += 0.12;
 		var pos = {
 			data: {
 				x: from.data.x + random(-100, 100),
@@ -33,7 +31,7 @@ function flandrePattern3(from) {
 			}
 		};
 		range(1, 0, 1 / 64, function(f) {
-			var obj = newDannmaku(pos, null, 0, f * PI2 + rotAngle, 0.175, 0, {
+			var obj = newDannmaku(pos, null, 0, f * PI2, 0.175, 0, {
 				r: 3,
 				color: 'b',
 				tama: 'LongA',
