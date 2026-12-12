@@ -2332,6 +2332,10 @@ function newBoss(name) {
 		UTIL.addFrameAnim(boss, newBossFrames('Remilia'));
 		newBossBgCircle(boss);
 	}
+	else if (name == 'flandre') {
+		UTIL.addFrameAnim(boss, newBossFrames('Flandre'));
+		newBossBgCircle(boss);
+	}
 
 	return boss;
 }
