@@ -202,6 +202,10 @@
               if (window.RES && RES.se_select00) RES.se_select00.replay();
             }
           } else if (code === 88 || code === 27) {
+            if (GAME.state === GAME.states.OVER) {
+              location.reload();
+              return;
+            }
             var escFn = activeForm.getAttribute('onescape');
             if (escFn) {
               if (window.RES && RES.se_cancel00) RES.se_cancel00.replay();
@@ -1663,7 +1667,7 @@ _t.BulletNeedle = [
 					<label class="menu menu-pause-continue"></label>
 				</div>
 				<div class="menu-line">
-					<input type="radio" value="if(GAME.state == GAME.states.OVER) location.reload(); else changeGameState('TITLE');" />
+					<input type="radio" value="if(GAME.state == GAME.states.OVER){ location.reload(); }else{ changeGameState('TITLE'); }" />
 					<label class="menu menu-pause-title"></label>
 				</div>
 				<div class="menu-line">
