@@ -190,6 +190,17 @@
               }
             }
           } else if (code === 37 || code === 38 || code === 39 || code === 40) {
+            if (window.lastArrowCode !== code) {
+              window.lastArrowCode = code;
+              window.arrowPressCount = 1;
+              return;
+            }
+            window.arrowPressCount = (window.arrowPressCount || 0) + 1;
+            if (window.arrowPressCount < 2) {
+              return;
+            }
+            window.arrowPressCount = 0;
+
             var ls = Array.prototype.filter.call(activeForm.querySelectorAll('input[type="radio"]'), function(v) { return !v.disabled; });
             if (ls.length > 0) {
               var idx = ls.findIndex(function(v) { return v.checked; });
@@ -1666,7 +1677,7 @@ _t.BulletNeedle = [
 					<label class="menu menu-pause-continue"></label>
 				</div>
 				<div class="menu-line">
-					<input type="radio" value="if(GAME.state == GAME.states.OVER){ location.reload(); }else{ changeGameState('TITLE'); }" />
+					<input type="radio" value="location.reload()" />
 					<label class="menu menu-pause-title"></label>
 				</div>
 				<div class="menu-line">
