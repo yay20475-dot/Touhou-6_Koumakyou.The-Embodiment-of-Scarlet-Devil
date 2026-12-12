@@ -1468,8 +1468,9 @@ return proto = {
 		this.is_juesi = this.conf.juesi_duration;
 	},
 	bomb: function() {
-		this.is_bomb = this.conf.bomb_duration;
-		this.is_invinc = 8000;
+		var scale = window.playerType === 'B' ? 0.5 : 1;
+		this.is_bomb = this.conf.bomb_duration * scale;
+		this.is_invinc = 8000 * scale;
 		if (this.is_juesi)
 			this.is_juesi = 0;
 	},
