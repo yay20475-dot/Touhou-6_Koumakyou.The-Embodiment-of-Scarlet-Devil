@@ -19,8 +19,10 @@ function flandrePattern1(from, interval) {
 
 function flandrePattern3(from) {
 	var currentState = STORY.state.s;
+	var rotAngle = 0;
 	STORY.timeout(function(d, n) {
 		if (from.is_dying || STORY.state.s !== currentState) return true;
+		rotAngle += 0.12;
 		var pos = {
 			data: {
 				x: from.data.x + random(-100, 100),
@@ -28,7 +30,7 @@ function flandrePattern3(from) {
 			}
 		};
 		range(1, 0, 1 / 64, function(f) {
-			var obj = newDannmaku(pos, null, 0, f * PI2, 0.175, 0, {
+			var obj = newDannmaku(pos, null, 0, f * PI2 + rotAngle, 0.175, 0, {
 				r: 3,
 				color: 'b',
 				tama: 'LongA',
@@ -74,7 +76,6 @@ function newStageEx(difficulty, next) {
 			disable_fire: true,
 		},
 		{
-			life: 1200,
 			duration: 60000,
 			bgm: RES.bgm_stg6b || RES.bgm_stg1b,
 			pathnodes: ieach(range(15), function(i, j, d) {
@@ -86,7 +87,6 @@ function newStageEx(difficulty, next) {
 			]),
 		},
 		{
-			life: 1400,
 			duration: 60000,
 			pathnodes: ieach(range(15), function(i, j, d) {
 				d.push({ t: 3500, fx: random(0.25, 0.75), fy: random(0.18, 0.3) });
@@ -98,7 +98,7 @@ function newStageEx(difficulty, next) {
 		},
 		{
 			scname: RES.st_stgex_sc2,
-			life: 1600,
+			life: 1000,
 			duration: 99000,
 			pathnodes: ieach(range(20), function(i, j, d) {
 				d.push({ t: 3500, fx: random(0.25, 0.75), fy: random(0.18, 0.3) });
