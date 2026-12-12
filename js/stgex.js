@@ -87,8 +87,8 @@ function flandrePattern3(from) {
 			var dir = (cycleIndex % 2 === 0) ? 1 : -1;
 
 			if (cycleFrame < 300) {
-				spiralAngle += 0.04 * dir;
-				if (cycleFrame % 4 === 0) {
+				spiralAngle += 0.08 * dir;
+				if (cycleFrame % 2 === 0) {
 					var shotIdx = Math.floor(cycleFrame / 2);
 					var modIdx = shotIdx % 16;
 					if (modIdx === 14) {
