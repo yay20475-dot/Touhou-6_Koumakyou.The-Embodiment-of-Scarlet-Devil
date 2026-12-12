@@ -132,11 +132,13 @@ function newStageEx(difficulty, next) {
 			scname: RES.st_stgex_sc1 || 'Taboo "Maze of Love"',
 			life: 1000,
 			duration: 99000,
-			pathnodes: [
-				{ v: 0.18 },
-				{ fx: 0.5, fy: 0.32 },
+			pathnodes: ieach(range(20), function(i, j, d) {
+				d.push({ t: 5000, fx: 0.5, fy: 0.5 });
+			}, [
+				{ v: 0.25 },
+				{ fx: 0.5, fy: 0.5 },
 				{ t: 200, fn: flandrePattern3 },
-			],
+			]),
 		},
 		{
 			scname: RES.st_stgex_sc2,
