@@ -1915,7 +1915,6 @@ _t.BulletNeedle = [
 <script src="js/stg6.js"></script>
 <script src="js/index.js"></script>
 <canvas id="bomb_b_fx" width="384" height="448" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5;display:none;"></canvas>
-<canvas id="bomb_b_fx" width="384" height="448" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5;display:none;"></canvas>
 <script>
 (function() {
   var gameBox = document.querySelector('.game');
@@ -1926,6 +1925,40 @@ _t.BulletNeedle = [
   var startTime = 0;
   var spawnX = 192;
   var spawnY = 350;
+
+  function getBombBounds(elapsed) {
+    var w = fxCv.width;
+    var h = fxCv.height;
+    var shootSpeed = 1200;
+    var reach = elapsed * shootSpeed;
+
+    var rTop = Math.max(0, spawnY - reach);
+    var rBottom = Math.min(h, spawnY + reach);
+    var bLeft = Math.max(0, spawnX - reach);
+    var bRight = Math.min(w, spawnX + reach);
+
+    var expandT = Math.max(0, elapsed - 1.0);
+    var expandSpeed = 180;
+
+    var rHalfW = 14 + expandT * expandSpeed;
+    var rLeft = Math.max(0, spawnX - rHalfW);
+    var rRight = Math.min(w, spawnX + rHalfW);
+
+    var bHalfH = 14 + expandT * expandSpeed;
+    var bTop = Math.max(0, spawnY - bHalfH);
+    var bBottom = Math.min(h, spawnY + bHalfH);
+
+    return {
+      rLeft: rLeft, rRight: rRight, rTop: rTop, rBottom: rBottom,
+      bLeft: bLeft, bRight: bRight, bTop: bTop, bBottom: bBottom
+    };
+  }
+
+  function isInBombZone(x, y, r, b) {
+    var hitRed = (x + r >= b.rLeft && x - r <= b.rRight && y + r >= b.rTop && y - r <= b.rBottom);
+    var hitBlue = (x + r >= b.bLeft && x - r <= b.bRight && y + r >= b.bTop && y - r <= b.bBottom);
+    return hitRed || hitBlue;
+  }
 
   var origNewBullet = window.newBullet;
   window.newBullet = function(from, level) {
@@ -1949,7 +1982,7 @@ _t.BulletNeedle = [
         y: y,
         vx: 0,
         vy: -1.6,
-        damage_pt: dmg || 2,
+        damage_pt: dmg || 1.5,
         frames: RES.frames.BulletNeedle,
         opacity: 0.85
       });
@@ -1960,41 +1993,90 @@ _t.BulletNeedle = [
     } else if (level < 48) {
       newBulletOne(from, null, 2);
       newBulletOne(from, null, -2);
-      spawnNeedle(oxL, oyL, 2);
-      spawnNeedle(oxR, oyR, 2);
+      spawnNeedle(oxL, oyL, 1.5);
+      spawnNeedle(oxR, oyR, 1.5);
     } else if (level < 80) {
       newBulletOne(from, null, 0);
       newBulletOne(from, null, 5);
       newBulletOne(from, null, -5);
-      spawnNeedle(oxL - 6, oyL, 2);
-      spawnNeedle(oxL + 6, oyL, 2);
-      spawnNeedle(oxR - 6, oyR, 2);
-      spawnNeedle(oxR + 6, oyR, 2);
+      spawnNeedle(oxL - 6, oyL, 1.5);
+      spawnNeedle(oxL + 6, oyL, 1.5);
+      spawnNeedle(oxR - 6, oyR, 1.5);
+      spawnNeedle(oxR + 6, oyR, 1.5);
     } else {
       newBulletOne(from, null, 1);
       newBulletOne(from, null, -1);
       newBulletOne(from, null, 6);
       newBulletOne(from, null, -6);
-      spawnNeedle(oxL - 10, oyL, 3);
-      spawnNeedle(oxL + 4, oyL - 8, 3);
-      spawnNeedle(oxR - 4, oyR - 8, 3);
-      spawnNeedle(oxR + 10, oyR, 3);
+      spawnNeedle(oxL - 10, oyL, 1.5);
+      spawnNeedle(oxL + 4, oyL - 8, 1.5);
+      spawnNeedle(oxR - 4, oyR - 8, 1.5);
+      spawnNeedle(oxR + 10, oyR, 1.5);
     }
   };
 
   var origNewBomb = window.newBomb;
   window.newBomb = function(player) {
-    if (window.RES) {
-      RES.st_bomb_sc = (window.playerType === 'B') ? '梦符「封魔阵」' : '灵符「梦想封印」';
+    if (window.playerType !== 'B') {
+      if (window.RES) RES.st_bomb_sc = '灵符「梦想封印」';
+      return origNewBomb.apply(this, arguments);
     }
-    origNewBomb.apply(this, arguments);
-    if (window.playerType === 'B') {
-      startTime = performance.now();
-      bombActive = true;
-      spawnX = player.data.x;
-      spawnY = player.data.y;
-      fxCv.style.display = 'block';
+    if (window.RES) RES.st_bomb_sc = '梦符「封魔阵」';
+
+    startTime = performance.now();
+    bombActive = true;
+    spawnX = player.data.x;
+    spawnY = player.data.y;
+    fxCv.style.display = 'block';
+
+    var bg = SPRITE.newObj('Shield', {
+      parent: player,
+      elem: $e('bg_bomb'),
+      duration: player.conf.bomb_duration,
+      damage_pt: 0
+    });
+    bg.draw = return_nothing;
+    bg.hitWith = return_nothing;
+    bg.data.elem.object = bg;
+
+    bg.anim(50, function(d) {
+      if (d.elem.object == bg) {
+        var s = d.elem.style;
+        s.opacity = limit_between(parseFloat(s.opacity) + d.dh * 50, 0, 1);
+      }
+      if (!bg.is_dying) {
+        var elapsed = (performance.now() - startTime) / 1000;
+        var b = getBombBounds(elapsed);
+        SPRITE.eachObj(function(i, obj) {
+          if (!obj.is_dying && isInBombZone(obj.data.x, obj.data.y, obj.data.r || 5, b)) {
+            STORY.on(STORY.events.DANNMAKU_HIT, obj);
+          }
+        }, 'Dannmaku');
+        SPRITE.eachObj(function(i, enm) {
+          if (!enm.is_dying && !enm.is_invinc && isInBombZone(enm.data.x, enm.data.y, enm.data.r || 20, b)) {
+            enm.data.damage += 1.5;
+            if (enm.data.damage >= enm.data.life) STORY.on(STORY.events.ENEMY_KILL, enm);
+          }
+        }, 'Enemy');
+      }
+    }, bg.data);
+
+    if (bg.active = $i('.sc-bomb')) {
+      bg.scelem = bg.active.parentNode;
+      $readdClass(bg.scelem, 'active');
+      $i('.text', bg.scelem).innerHTML = RES.st_bomb_sc;
     }
+    SPRITE.anim.add(newTicker(100, function() {
+      if (bg.finished || bg.is_dying) {
+        if (bg.scelem) bg.scelem.classList.remove('active');
+        DC.setTransform(1, 0, 0, 1, 0, 0);
+        this.finished = true;
+      } else {
+        DC.setTransform(1, 0, 0, 1, random(-3, 3), random(-3, 3));
+      }
+    }));
+
+    newEffect(player, RES.frames.EffPlayer, 2);
   };
 
   function renderBombB() {
@@ -2009,35 +2091,53 @@ _t.BulletNeedle = [
       var h = fxCv.height;
       ctx.clearRect(0, 0, w, h);
 
-      var speedX = 240;
-      var speedY = 340;
+      var b = getBombBounds(elapsed);
+      var rLeft = b.rLeft, rRight = b.rRight, rTop = b.rTop, rBottom = b.rBottom;
+      var bLeft = b.bLeft, bRight = b.bRight, bTop = b.bTop, bBottom = b.bBottom;
 
-      var vHalfW = 14 + elapsed * speedX * 0.65;
-      var vHalfH = 24 + elapsed * speedY;
-      var vLeft = Math.max(0, spawnX - vHalfW);
-      var vRight = Math.min(w, spawnX + vHalfW);
-      var vTop = Math.max(0, spawnY - vHalfH);
-      var vBottom = Math.min(h, spawnY + vHalfH);
+      var iLeft = Math.max(rLeft, bLeft);
+      var iRight = Math.min(rRight, bRight);
+      var iTop = Math.max(rTop, bTop);
+      var iBottom = Math.min(rBottom, bBottom);
 
-      var hHalfW = 24 + elapsed * speedX;
-      var hHalfH = 14 + elapsed * speedY * 0.65;
-      var hLeft = Math.max(0, spawnX - hHalfW);
-      var hRight = Math.min(w, spawnX + hHalfW);
-      var hTop = Math.max(0, spawnY - hHalfH);
-      var hBottom = Math.min(h, spawnY + hHalfH);
-
-      var iLeft = Math.max(vLeft, hLeft);
-      var iRight = Math.min(vRight, hRight);
-      var iTop = Math.max(vTop, hTop);
-      var iBottom = Math.min(vBottom, hBottom);
+      var fadeW = 28;
+      var fadeH = 28;
 
       ctx.save();
 
       ctx.fillStyle = 'rgba(205, 85, 95, 0.55)';
-      ctx.fillRect(vLeft, vTop, vRight - vLeft, vBottom - vTop);
+      ctx.fillRect(rLeft, rTop, rRight - rLeft, rBottom - rTop);
+
+      if (rRight - rLeft > fadeW * 2) {
+        var gRL = ctx.createLinearGradient(rLeft, 0, rLeft + fadeW, 0);
+        gRL.addColorStop(0, 'rgba(205, 85, 95, 0.65)');
+        gRL.addColorStop(1, 'rgba(205, 85, 95, 0)');
+        ctx.fillStyle = gRL;
+        ctx.fillRect(rLeft, rTop, fadeW, rBottom - rTop);
+
+        var gRR = ctx.createLinearGradient(rRight, 0, rRight - fadeW, 0);
+        gRR.addColorStop(0, 'rgba(205, 85, 95, 0.65)');
+        gRR.addColorStop(1, 'rgba(205, 85, 95, 0)');
+        ctx.fillStyle = gRR;
+        ctx.fillRect(rRight - fadeW, rTop, fadeW, rBottom - rTop);
+      }
 
       ctx.fillStyle = 'rgba(135, 130, 215, 0.55)';
-      ctx.fillRect(hLeft, hTop, hRight - hLeft, hBottom - hTop);
+      ctx.fillRect(bLeft, bTop, bRight - bLeft, bBottom - bTop);
+
+      if (bBottom - bTop > fadeH * 2) {
+        var gBT = ctx.createLinearGradient(0, bTop, 0, bTop + fadeH);
+        gBT.addColorStop(0, 'rgba(135, 130, 215, 0.65)');
+        gBT.addColorStop(1, 'rgba(135, 130, 215, 0)');
+        ctx.fillStyle = gBT;
+        ctx.fillRect(bLeft, bTop, bRight - bLeft, fadeH);
+
+        var gBB = ctx.createLinearGradient(0, bBottom, 0, bBottom - fadeH);
+        gBB.addColorStop(0, 'rgba(135, 130, 215, 0.65)');
+        gBB.addColorStop(1, 'rgba(135, 130, 215, 0)');
+        ctx.fillStyle = gBB;
+        ctx.fillRect(bLeft, bBottom - fadeH, bRight - bLeft, fadeH);
+      }
 
       if (iRight > iLeft && iBottom > iTop) {
         ctx.clearRect(iLeft, iTop, iRight - iLeft, iBottom - iTop);
