@@ -22,6 +22,37 @@ function flandrePattern1(from, interval) {
 
 function flandrePattern3(from) {
 	var currentState = STORY.state.s;
+	var spiralAngle = 0;
+
+	STORY.timeout(function(d, n) {
+		if (from.is_dying || STORY.state.s !== currentState) return true;
+		spiralAngle += 0.24;
+		if (n % 26 < 17) {
+			array(4, function(layer) {
+				var angleOffset = (layer - 1.5) * 0.04;
+				var speed = 0.14 + (layer * 0.008);
+				newDannmaku(from, null, 0, spiralAngle + angleOffset, speed, 0, {
+					r: 3,
+					color: (layer === 0 || layer === 3) ? 'y' : 'r',
+					tama: 'LongA',
+				});
+			});
+			if (n % 2 === 0) {
+				array(2, function(row) {
+					newDannmaku(from, null, 0, spiralAngle + 0.12 + (row * 0.08), 0.12 + (row * 0.015), 0, {
+						color: 'r',
+						tama: 'TamaLarge',
+						no_frame: true,
+					});
+				});
+			}
+			if (n % 2 === 0) RES.se_tan00.replay();
+		}
+	}, 45, null, Inf);
+}
+
+function flandrePattern4(from) {
+	var currentState = STORY.state.s;
 	STORY.timeout(function(d, n) {
 		if (from.is_dying || STORY.state.s !== currentState) return true;
 		var pos = {
@@ -98,6 +129,16 @@ function newStageEx(difficulty, next) {
 			]),
 		},
 		{
+			scname: RES.st_stgex_sc1 || 'Taboo "Maze of Love"',
+			life: 1000,
+			duration: 99000,
+			pathnodes: [
+				{ v: 0.18 },
+				{ fx: 0.5, fy: 0.32 },
+				{ t: 200, fn: flandrePattern3 },
+			],
+		},
+		{
 			scname: RES.st_stgex_sc2,
 			life: 1000,
 			duration: 99000,
@@ -106,7 +147,7 @@ function newStageEx(difficulty, next) {
 			}, [
 				{ v: 0.18 },
 				{ fx: 0.5, fy: 0.25 },
-				{ t: 200, fn: flandrePattern3 },
+				{ t: 200, fn: flandrePattern4 },
 			]),
 			next: 'bossKill',
 		},
