@@ -1981,7 +1981,7 @@ _t.BulletNeedle = [
         y: y,
         vx: 0,
         vy: -1.6,
-        damage_pt: 1,
+        damage_pt: 1.25,
         frames: RES.frames.BulletNeedle,
         opacity: 0.85
       });
@@ -2055,7 +2055,7 @@ _t.BulletNeedle = [
         }, 'Dannmaku');
         SPRITE.eachObj(function(i, enm) {
           if (!enm.is_dying && !enm.is_invinc && isInBombZone(enm.data.x, enm.data.y, enm.data.r || 20, b)) {
-            enm.data.damage += 12;
+            enm.data.damage += 2.4;
             if (enm.data.damage >= enm.data.life) STORY.on(STORY.events.ENEMY_KILL, enm);
           }
         }, 'Enemy');
