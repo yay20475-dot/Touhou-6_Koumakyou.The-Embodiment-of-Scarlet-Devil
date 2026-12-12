@@ -61,13 +61,20 @@ function flandrePattern3(from) {
 					fireRing(dir);
 				}
 				spiralAngle += 0.16 * dir;
-				if (cycleFrame % 48 < 36) {
-					newDannmaku(from, null, 0, spiralAngle, 0.16, 0, {
-						r: 3,
-						color: 'w',
-						tama: 'LongA',
-					});
-					if (cycleFrame % 4 === 0) RES.se_tan00.replay();
+				if (cycleFrame % 2 === 0) {
+					var shotIdx = Math.floor(cycleFrame / 2);
+					if (shotIdx % 16 < 14) {
+						array(4, function(i) {
+							var offset = (i - 1.5) * 9;
+							var spawnAngle = spiralAngle + (offset >= 0 ? PI / 2 : -PI / 2);
+							newDannmaku(from, null, Math.abs(offset), spawnAngle, 0.16, spiralAngle - spawnAngle, {
+								r: 3,
+								color: 'y',
+								tama: 'LongA',
+							});
+						});
+						if (shotIdx % 2 === 0) RES.se_tan00.replay();
+					}
 				}
 			}
 			frame++;
