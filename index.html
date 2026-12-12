@@ -1938,18 +1938,29 @@ _t.BulletNeedle = [
 
     var expandT = Math.max(0, elapsed - 0.5);
     var expandSpeed = 320;
+    var holeSpeed = 240;
 
-    var rHalfW = 42 + expandT * expandSpeed;
+    var baseHalf = 42;
+    var rHalfW = baseHalf + expandT * expandSpeed;
     var rLeft = Math.max(0, spawnX - rHalfW);
     var rRight = Math.min(w, spawnX + rHalfW);
 
-    var bHalfH = 42 + expandT * expandSpeed;
+    var bHalfH = baseHalf + expandT * expandSpeed;
     var bTop = Math.max(0, spawnY - bHalfH);
     var bBottom = Math.min(h, spawnY + bHalfH);
 
+    var holeHalf = expandT * holeSpeed;
+    var rHoleLeft = Math.max(rLeft, spawnX - holeHalf);
+    var rHoleRight = Math.min(rRight, spawnX + holeHalf);
+    var bHoleTop = Math.max(bTop, spawnY - holeHalf);
+    var bHoleBottom = Math.min(bBottom, spawnY + holeHalf);
+
     return {
       rLeft: rLeft, rRight: rRight, rTop: rTop, rBottom: rBottom,
-      bLeft: bLeft, bRight: bRight, bTop: bTop, bBottom: bBottom
+      bLeft: bLeft, bRight: bRight, bTop: bTop, bBottom: bBottom,
+      rHoleLeft: rHoleLeft, rHoleRight: rHoleRight,
+      bHoleTop: bHoleTop, bHoleBottom: bHoleBottom,
+      isExpanding: expandT > 0
     };
   }
 
@@ -2096,54 +2107,58 @@ _t.BulletNeedle = [
       var b = getBombBounds(elapsed);
       var rLeft = b.rLeft, rRight = b.rRight, rTop = b.rTop, rBottom = b.rBottom;
       var bLeft = b.bLeft, bRight = b.bRight, bTop = b.bTop, bBottom = b.bBottom;
-
-      var iLeft = Math.max(rLeft, bLeft);
-      var iRight = Math.min(rRight, bRight);
-      var iTop = Math.max(rTop, bTop);
-      var iBottom = Math.min(rBottom, bBottom);
-
-      var fadeW = 28;
-      var fadeH = 28;
+      var fadeSize = 32;
 
       ctx.save();
       ctx.globalAlpha = fadeIn;
 
-      ctx.fillStyle = 'rgba(205, 85, 95, 0.55)';
-      ctx.fillRect(rLeft, rTop, rRight - rLeft, rBottom - rTop);
+      if (!b.isExpanding) {
+        ctx.fillStyle = 'rgba(205, 85, 95, 0.55)';
+        ctx.fillRect(rLeft, rTop, rRight - rLeft, rBottom - rTop);
 
-      if (rRight - rLeft > fadeW) {
-        var gRL = ctx.createLinearGradient(rLeft, 0, rLeft + fadeW, 0);
-        gRL.addColorStop(0, 'rgba(205, 85, 95, 0.65)');
-        gRL.addColorStop(1, 'rgba(205, 85, 95, 0)');
-        ctx.fillStyle = gRL;
-        ctx.fillRect(rLeft, rTop, fadeW, rBottom - rTop);
+        ctx.fillStyle = 'rgba(135, 130, 215, 0.55)';
+        ctx.fillRect(bLeft, bTop, bRight - bLeft, bBottom - bTop);
+      } else {
+        var rHL = b.rHoleLeft, rHR = b.rHoleRight;
+        var bHT = b.bHoleTop, bHB = b.bHoleBottom;
 
-        var gRR = ctx.createLinearGradient(rRight, 0, rRight - fadeW, 0);
-        gRR.addColorStop(0, 'rgba(205, 85, 95, 0.65)');
-        gRR.addColorStop(1, 'rgba(205, 85, 95, 0)');
-        ctx.fillStyle = gRR;
-        ctx.fillRect(rRight - fadeW, rTop, fadeW, rBottom - rTop);
-      }
+        ctx.fillStyle = 'rgba(205, 85, 95, 0.55)';
+        if (rHL > rLeft) ctx.fillRect(rLeft, rTop, rHL - rLeft, rBottom - rTop);
+        if (rRight > rHR) ctx.fillRect(rHR, rTop, rRight - rHR, rBottom - rTop);
 
-      ctx.fillStyle = 'rgba(135, 130, 215, 0.55)';
-      ctx.fillRect(bLeft, bTop, bRight - bLeft, bBottom - bTop);
+        if (rHR > rHL) {
+          var fwR = Math.min(fadeSize, (rHR - rHL) / 2);
+          var gRL = ctx.createLinearGradient(rHL, 0, rHL + fwR, 0);
+          gRL.addColorStop(0, 'rgba(205, 85, 95, 0.55)');
+          gRL.addColorStop(1, 'rgba(205, 85, 95, 0)');
+          ctx.fillStyle = gRL;
+          ctx.fillRect(rHL, rTop, fwR, rBottom - rTop);
 
-      if (bBottom - bTop > fadeH) {
-        var gBT = ctx.createLinearGradient(0, bTop, 0, bTop + fadeH);
-        gBT.addColorStop(0, 'rgba(135, 130, 215, 0.65)');
-        gBT.addColorStop(1, 'rgba(135, 130, 215, 0)');
-        ctx.fillStyle = gBT;
-        ctx.fillRect(bLeft, bTop, bRight - bLeft, fadeH);
+          var gRR = ctx.createLinearGradient(rHR, 0, rHR - fwR, 0);
+          gRR.addColorStop(0, 'rgba(205, 85, 95, 0.55)');
+          gRR.addColorStop(1, 'rgba(205, 85, 95, 0)');
+          ctx.fillStyle = gRR;
+          ctx.fillRect(rHR - fwR, rTop, fwR, rBottom - rTop);
+        }
 
-        var gBB = ctx.createLinearGradient(0, bBottom, 0, bBottom - fadeH);
-        gBB.addColorStop(0, 'rgba(135, 130, 215, 0.65)');
-        gBB.addColorStop(1, 'rgba(135, 130, 215, 0)');
-        ctx.fillStyle = gBB;
-        ctx.fillRect(bLeft, bBottom - fadeH, bRight - bLeft, fadeH);
-      }
+        ctx.fillStyle = 'rgba(135, 130, 215, 0.55)';
+        if (bHT > bTop) ctx.fillRect(bLeft, bTop, bRight - bLeft, bHT - bTop);
+        if (bBottom > bHB) ctx.fillRect(bLeft, bHB, bRight - bLeft, bBottom - bHB);
 
-      if (iRight > iLeft && iBottom > iTop) {
-        ctx.clearRect(iLeft, iTop, iRight - iLeft, iBottom - iTop);
+        if (bHB > bHT) {
+          var fhB = Math.min(fadeSize, (bHB - bHT) / 2);
+          var gBT = ctx.createLinearGradient(0, bHT, 0, bHT + fhB);
+          gBT.addColorStop(0, 'rgba(135, 130, 215, 0.55)');
+          gBT.addColorStop(1, 'rgba(135, 130, 215, 0)');
+          ctx.fillStyle = gBT;
+          ctx.fillRect(bLeft, bHT, bRight - bLeft, fhB);
+
+          var gBB = ctx.createLinearGradient(0, bHB, 0, bHB - fhB);
+          gBB.addColorStop(0, 'rgba(135, 130, 215, 0.55)');
+          gBB.addColorStop(1, 'rgba(135, 130, 215, 0)');
+          ctx.fillStyle = gBB;
+          ctx.fillRect(bLeft, bHB - fhB, bRight - bLeft, fhB);
+        }
       }
 
       ctx.restore();
