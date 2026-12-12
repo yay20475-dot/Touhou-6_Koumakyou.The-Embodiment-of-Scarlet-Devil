@@ -1,12 +1,15 @@
 function flandrePattern1(from, interval) {
 	var currentState = STORY.state.s;
+	var rotAngle = 0;
 	STORY.timeout(function(d, n) {
 		if (from.is_dying || STORY.state.s !== currentState) return true;
+		rotAngle += 0.12;
 		var count = 64;
 		array(2, function(layer) {
 			var speed = layer === 0 ? 0.28 : 0.175;
+			var dir = layer === 0 ? 1 : -1;
 			range(1, 0, 1 / count, function(f) {
-				newDannmaku(from, null, 0, f * PI2 + (layer * 0.02), speed, 0, {
+				newDannmaku(from, null, 0, f * PI2 + (layer * 0.02) + (rotAngle * dir), speed, 0, {
 					r: 3,
 					color: 'r',
 					tama: 'LongA',
