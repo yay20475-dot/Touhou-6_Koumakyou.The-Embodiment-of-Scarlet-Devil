@@ -730,6 +730,8 @@
 	</script>
 	<!-- stg6 -->
 	<img id="stg6enm2" src="res/stg6enm2.png" />
+<img id="stgexenm" src="data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAEAAAABACAMAAACdt4HsAAAAJ1BMVEUAAABGMjz////NzeH/4MT/5lDNlh7hGS2RDBlBlv9G8Kr1X9L/kR77UWR6AAAB0ElEQVR4Ae2U0XKrMAxEHRowCfn/7+1KsuxFxMCk0+ah0Z0by/LuQTa4KX3icwK/fAKDx6vPcf/wGqDaJck5n6bcbiZlAPxKWJYjzP2eKuCrRc6zA3y5Q2qAkeMkYBwTACXG8drCt4A1dNBELq4eKqwA1o2v7gMuCCinaboOWXvAME2CSGWtA3g84FOz/AogGwCDAupaSoBtQwG1/ARAph7AniGQywUdIHB6MqADqRgeqqeA+nDdh3TQAgAUGr9pW7YstEc9xHHO+jXmGW4BoAPXrPerlPCVypuvAJkYwB/YA7Qm+wDVPAE4u4wGkD3oZxw7CGqd5iwfkIZsHQkukAGQS6m8BZzE08tNRVEbII9oZS4ADCVI66WUqEgA3QpEpbQHwJrddbx+02ELGtIBwuvhfdmi/a4AxW3DXwG4G3kH8ofM/q9Wzk2aWSHnTKx6N8D3TiO3d5yT0Q/y2MSK9wPk0w/BDR7nwSzTYxMrhjTg7uBX/pWM18/kfvnaNTzjIs1PAbxrzukR+ymbON930SqbOCfJfsomzvdddTVa4rwKe0k0xHnPV+vREOdV2EuiIc57Pq/jNntaxm0lCNbTrXxbWTvCbCvfVoLlM/3fJ/ANgYcQUp2o8IgAAAAASUVORK5CYII=" />
+	<canvas id="stgexenmR" from="stgexenm 0 0 64 64" transform="mirror:x"></canvas>
 	<canvas id="stg6enmR" from="stg6enm2 64 0 128 80" transform="mirror:x"></canvas>
 	<img id="stg6bg" src="res/stg6bg.png" />
 	<canvas id="stg6bg_wall" from="stg6bg 0 0 256 128" transform="mirror:0,x" stack="y" scale="1.5"></canvas>
@@ -865,9 +867,6 @@
 			_t.Bullet1 = array(RES.bullet1.width/16, function(i) {
 				return extend({ res:'bullet1', sy:0, sw:16, sh:16, w:16, h:16 }, { sx:16*i });
 			});
-_t.BulletNeedle = [
-  { res: 'bullet_needle', sx: 0, sy: 0, sw: 16, sh: 32, w: 16, h: 32 }
-];
 			_t.BulletD = [
 				{ res:'player0L', sx:160, sy: 0, sw:16, sh:16, w:16, h:16 },
 				{ res:'player0L', sx:176, sy: 0, sw:16, sh:16, w:16, h:16 },
@@ -1116,6 +1115,16 @@ _t.BulletNeedle = [
 			], [
 				newFrame('stg6enmR',   0, 0, 64, 80),
 				newFrame('stg6enmR',  64, 0, 64, 80),
+			])
+
+			newBossFrame('Flandre', [
+				newFrame('stgexenm', 0, 0, 64, 64),
+			], [
+				newFrame('stgexenm', 0, 0, 64, 64),
+			], [
+				newFrame('stgexenm', 0, 0, 64, 64),
+			], [
+				newFrame('stgexenmR', 0, 0, 64, 64),
 			])
 
 			_t.Fire = array(4, function(i) {
@@ -1499,6 +1508,8 @@ _t.BulletNeedle = [
 	<audio preload oncanplaythrough="this.complete=true" class="se" id="se_stg3_tan" src="res/se_stg3_tan.mp3"></audio>
 	<audio preload oncanplaythrough="this.complete=true" class="se" id="se_stg3_lz" src="res/se_stg3_lz.mp3"></audio>
 	<audio preload oncanplaythrough="this.complete=true" class="se" id="se_stg3_fire1" src="res/se_stg3_fire1.mp3"></audio>
+	<!-- extra stage -->
+	<script type="text/html" id="st_stgex_sc2">Q.E.D.「495年の波紋」</script>
 	<!--- bgms -->
 	<audio complete="true" loop="true" class="bgm" id="bgm_title" audio-src="res/bgm_title.mp3"></audio>
 	<!--
@@ -1580,6 +1591,7 @@ _t.BulletNeedle = [
 				<div class="absolute ui-obj anim-in-01s" id="bg_sc_remilia" bg-rotate="0.02"
 					style="background:url(res/eff06.png);opacity:0;background-size:100%;
 						width:600px;height:600px;margin-left:-108px;margin-top:-76px"></div>
+				<div class="absolute ui-obj anim-in-01s" id="bg_sc_flandre" style="opacity:0;"></div>
 				<img class="absolute game-size ui-obj anim-in-01s" id="bg_score"
 					src="res/loading.png" style="opacity:0" />
 				<div class="absolute game-size ui-obj anim-in-01s" id="bg_bomb"
@@ -1599,6 +1611,7 @@ _t.BulletNeedle = [
 				<div class="face f8a f2" id="face_sc_patchouli"></div>
 				<div class="face f9a" id="face_sc_sakuya"></div>
 				<div class="face f10a" id="face_sc_remilia"></div>
+<div class="face" id="face_sc_flandre"></div>
 				<span class="text scbg2"></span>
 			</div>
 			<div class="fl dg">
@@ -1871,18 +1884,18 @@ _t.BulletNeedle = [
 		<form class="menu-title ui" eval-radios
 			ui-focus="GAME.state == GAME.states.MENU"
 			onescape="checkRadio($i('input', $i('.menu-title-quit').parentNode))">
-			<div class="menu-line">
-				<input type="radio" value="changeGameState('SELECT_DIFF')" />
-				<label class="menu menu-title-start"></label>
-			</div>
-			<div class="menu-line">
-				<input type="radio" disabled />
-				<label class="menu menu-title-extra-start"></label>
-			</div>
-			<div class="menu-line">
-				<input type="radio" value="changeGameState('SELECT_DIFF')" />
-				<label class="menu menu-title-practice-start"></label>
-			</div>
+<div class="menu-line">
+	<input type="radio" value="window.isExtraStart = false; changeGameState('SELECT_DIFF')" />
+	<label class="menu menu-title-start"></label>
+</div>
+<div class="menu-line">
+	<input type="radio" value="window.isExtraStart = true; resetAndStart(newStageEx());" />
+	<label class="menu menu-title-extra-start"></label>
+</div>
+<div class="menu-line">
+	<input type="radio" value="window.isExtraStart = false; changeGameState('SELECT_DIFF')" />
+	<label class="menu menu-title-practice-start"></label>
+</div>
 			<div class="menu-line">
 				<input type="radio" disabled />
 				<label class="menu menu-title-replay"></label>
@@ -1913,6 +1926,7 @@ _t.BulletNeedle = [
 <script src="js/stg4.js"></script>
 <script src="js/stg5.js"></script>
 <script src="js/stg6.js"></script>
+<script src="js/stgex.js"></script>
 <script src="js/index.js"></script>
 <canvas id="bomb_b_fx" width="384" height="448" style="position:absolute;left:0;top:0;width:100%;height:100%;pointer-events:none;z-index:5;display:none;"></canvas>
 <script>
@@ -2058,10 +2072,10 @@ _t.BulletNeedle = [
   var origNewBomb = window.newBomb;
   window.newBomb = function(player) {
     if (window.playerType !== 'B') {
-      if (window.RES) RES.st_bomb_sc = '灵符「梦想封印」';
+      if (window.RES) RES.st_bomb_sc = 'çµç¬¦ãæ¢¦æ³å°å°ã';
       return origNewBomb.apply(this, arguments);
     }
-    if (window.RES) RES.st_bomb_sc = '梦符「封魔阵」';
+    if (window.RES) RES.st_bomb_sc = 'æ¢¦ç¬¦ãå°é­éµã';
 
     bombDuration = player.conf.bomb_duration / 2;
     player.is_bomb = bombDuration;
