@@ -1925,26 +1925,25 @@ _t.BulletNeedle = [
   var startTime = 0;
   var spawnX = 192;
   var spawnY = 350;
+  var bombDuration = 2500;
 
   function getBombBounds(elapsed) {
     var w = fxCv.width;
     var h = fxCv.height;
-    var shootSpeed = 1200;
-    var reach = elapsed * shootSpeed;
 
-    var rTop = Math.max(0, spawnY - reach);
-    var rBottom = Math.min(h, spawnY + reach);
-    var bLeft = Math.max(0, spawnX - reach);
-    var bRight = Math.min(w, spawnX + reach);
+    var rTop = 0;
+    var rBottom = h;
+    var bLeft = 0;
+    var bRight = w;
 
-    var expandT = Math.max(0, elapsed - 1.0);
-    var expandSpeed = 180;
+    var expandT = Math.max(0, elapsed - 0.5);
+    var expandSpeed = 320;
 
-    var rHalfW = 14 + expandT * expandSpeed;
+    var rHalfW = 42 + expandT * expandSpeed;
     var rLeft = Math.max(0, spawnX - rHalfW);
     var rRight = Math.min(w, spawnX + rHalfW);
 
-    var bHalfH = 14 + expandT * expandSpeed;
+    var bHalfH = 42 + expandT * expandSpeed;
     var bTop = Math.max(0, spawnY - bHalfH);
     var bBottom = Math.min(h, spawnY + bHalfH);
 
@@ -1976,13 +1975,13 @@ _t.BulletNeedle = [
     var oxR = from.onmyous.right.data.x;
     var oyR = from.onmyous.right.data.y;
 
-    function spawnNeedle(x, y, dmg) {
+    function spawnNeedle(x, y) {
       SPRITE.newObj('Bullet', {
         x: x,
         y: y,
         vx: 0,
         vy: -1.6,
-        damage_pt: dmg || 1.5,
+        damage_pt: 1,
         frames: RES.frames.BulletNeedle,
         opacity: 0.85
       });
@@ -1993,25 +1992,25 @@ _t.BulletNeedle = [
     } else if (level < 48) {
       newBulletOne(from, null, 2);
       newBulletOne(from, null, -2);
-      spawnNeedle(oxL, oyL, 1.5);
-      spawnNeedle(oxR, oyR, 1.5);
+      spawnNeedle(oxL, oyL);
+      spawnNeedle(oxR, oyR);
     } else if (level < 80) {
       newBulletOne(from, null, 0);
       newBulletOne(from, null, 5);
       newBulletOne(from, null, -5);
-      spawnNeedle(oxL - 6, oyL, 1.5);
-      spawnNeedle(oxL + 6, oyL, 1.5);
-      spawnNeedle(oxR - 6, oyR, 1.5);
-      spawnNeedle(oxR + 6, oyR, 1.5);
+      spawnNeedle(oxL - 6, oyL);
+      spawnNeedle(oxL + 6, oyL);
+      spawnNeedle(oxR - 6, oyR);
+      spawnNeedle(oxR + 6, oyR);
     } else {
       newBulletOne(from, null, 1);
       newBulletOne(from, null, -1);
       newBulletOne(from, null, 6);
       newBulletOne(from, null, -6);
-      spawnNeedle(oxL - 10, oyL, 1.5);
-      spawnNeedle(oxL + 4, oyL - 8, 1.5);
-      spawnNeedle(oxR - 4, oyR - 8, 1.5);
-      spawnNeedle(oxR + 10, oyR, 1.5);
+      spawnNeedle(oxL - 10, oyL);
+      spawnNeedle(oxL + 4, oyL - 8);
+      spawnNeedle(oxR - 4, oyR - 8);
+      spawnNeedle(oxR + 10, oyR);
     }
   };
 
@@ -2023,6 +2022,8 @@ _t.BulletNeedle = [
     }
     if (window.RES) RES.st_bomb_sc = '梦符「封魔阵」';
 
+    bombDuration = player.conf.bomb_duration / 2;
+    player.is_bomb = bombDuration;
     startTime = performance.now();
     bombActive = true;
     spawnX = player.data.x;
@@ -2032,7 +2033,7 @@ _t.BulletNeedle = [
     var bg = SPRITE.newObj('Shield', {
       parent: player,
       elem: $e('bg_bomb'),
-      duration: player.conf.bomb_duration,
+      duration: bombDuration,
       damage_pt: 0
     });
     bg.draw = return_nothing;
@@ -2054,7 +2055,7 @@ _t.BulletNeedle = [
         }, 'Dannmaku');
         SPRITE.eachObj(function(i, enm) {
           if (!enm.is_dying && !enm.is_invinc && isInBombZone(enm.data.x, enm.data.y, enm.data.r || 20, b)) {
-            enm.data.damage += 1.5;
+            enm.data.damage += 12;
             if (enm.data.damage >= enm.data.life) STORY.on(STORY.events.ENEMY_KILL, enm);
           }
         }, 'Enemy');
@@ -2084,13 +2085,14 @@ _t.BulletNeedle = [
     var isRunning = window.GAME && GAME.state === GAME.states.RUNNING;
     var pl = (window.UTIL && UTIL.getOneAlive) ? UTIL.getOneAlive('Player') : null;
     var elapsed = (now - startTime) / 1000;
-    var stillBombing = pl ? (pl.is_bomb > 0) : (elapsed < 5.0);
+    var stillBombing = pl ? (pl.is_bomb > 0) : (elapsed < (bombDuration / 1000));
 
     if (bombActive && window.playerType === 'B' && stillBombing) {
       var w = fxCv.width;
       var h = fxCv.height;
       ctx.clearRect(0, 0, w, h);
 
+      var fadeIn = Math.min(1, elapsed / 0.35);
       var b = getBombBounds(elapsed);
       var rLeft = b.rLeft, rRight = b.rRight, rTop = b.rTop, rBottom = b.rBottom;
       var bLeft = b.bLeft, bRight = b.bRight, bTop = b.bTop, bBottom = b.bBottom;
@@ -2104,6 +2106,7 @@ _t.BulletNeedle = [
       var fadeH = 28;
 
       ctx.save();
+      ctx.globalAlpha = fadeIn;
 
       ctx.fillStyle = 'rgba(205, 85, 95, 0.55)';
       ctx.fillRect(rLeft, rTop, rRight - rLeft, rBottom - rTop);
