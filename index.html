@@ -2280,11 +2280,11 @@ _t.BulletNeedle = [
   setInterval(function() {
     if (!window.GAME) return;
 
-    if (GAME.state === GAME.states.OVER && autoState[90]) {
-      var autoZCb = document.getElementById('autoZ');
-      if (autoZCb) autoZCb.checked = false;
-      toggleAutoKey(90, false);
-    }
+if ((GAME.state === GAME.states.OVER || (window.STATICS && STATICS.player < 0)) && autoState[90]) {
+  var autoZCb = document.getElementById('autoZ');
+  if (autoZCb) autoZCb.checked = false;
+  toggleAutoKey(90, false);
+}
 
     if (window.RES && RES.process === 1 && GAME.state === GAME.states.LOADING) {
       changeGameState('TITLE');
