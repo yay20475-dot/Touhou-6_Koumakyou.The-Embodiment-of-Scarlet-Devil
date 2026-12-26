@@ -1803,23 +1803,27 @@ _t.BulletNeedle = [
 		</div>
 		<form class="select-diff absolute ui" eval-radios
 			ui-focus="GAME.state == GAME.states.SELECT_DIFF"
-			onescape="changeGameState('TITLE')">
+			onescape="changeGameState('MENU')">
 			<div class="select-title"></div>
-			<div class="menu-line">
+			<div class="menu-line ui" ui-show="!window.isExtraStart">
 				<input type="radio" value="changeGameState('SELECT_CHAR')" />
 				<label class="menu menu-diff-easy"></label>
 			</div>
-			<div class="menu-line">
+			<div class="menu-line ui" ui-show="!window.isExtraStart">
 				<input type="radio" value="changeGameState('SELECT_CHAR')" />
 				<label class="menu menu-diff-normal"></label>
 			</div>
-			<div class="menu-line">
+			<div class="menu-line ui" ui-show="!window.isExtraStart">
 				<input type="radio" value="changeGameState('SELECT_CHAR')" />
 				<label class="menu menu-diff-hard"></label>
 			</div>
-			<div class="menu-line">
+			<div class="menu-line ui" ui-show="!window.isExtraStart">
 				<input type="radio" value="changeGameState('SELECT_CHAR')" />
 				<label class="menu menu-diff-lunatic"></label>
+			</div>
+			<div class="menu-line ui" ui-show="window.isExtraStart">
+				<input type="radio" value="changeGameState('SELECT_BOMB')" />
+				<label class="menu"><img src="res/select05.png" /></label>
 			</div>
 		</form>
 		<form class="select-char absolute ui" eval-radios
@@ -1843,7 +1847,7 @@ _t.BulletNeedle = [
 		</form>
 <form class="select-bomb absolute ui" eval-radios
 	ui-focus="GAME.state == GAME.states.SELECT_BOMB"
-	onescape="window.isExtraStart ? changeGameState('MENU') : changeGameState('SELECT_CHAR')">
+	onescape="window.isExtraStart ? changeGameState('SELECT_DIFF') : changeGameState('SELECT_CHAR')">
 	<div class="select-title"></div>
 <div class="menu-line">
   <input type="radio" value="window.playerType='A'; window.isExtraStart ? resetAndStart(newStageEx()) : (isPracticeMode() ? changeGameState('SELECT_STAGE') : resetAndStart())" />
@@ -1910,7 +1914,7 @@ _t.BulletNeedle = [
 	<label class="menu menu-title-start"></label>
 </div>
 <div class="menu-line">
-	<input type="radio" value="window.isExtraStart = true; changeGameState('SELECT_BOMB')" />
+	<input type="radio" value="window.isExtraStart = true; changeGameState('SELECT_DIFF')" />
 	<label class="menu menu-title-extra-start"></label>
 </div>
 <div class="menu-line">
